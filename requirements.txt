@@ -4,3 +4,4 @@ streamlit[auth]==1.63.0
 reportlab==5.0.1
 pypdf==6.18.1
 python-docx==1.2.0
+pydantic>=2.0,<3.0
