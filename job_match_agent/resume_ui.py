@@ -13,6 +13,14 @@ from .public_analysis import (
     build_private_user_key,
     build_safety_identifier,
 )
+
+from .resume_demo import (
+    SAMPLE_RESUME,
+    SAMPLE_JOB_DESCRIPTION,
+    load_saved_resume_example,
+    evaluate_saved_resume_example,
+)
+
 from .public_openai import PublicInputRejectedError
 from .resume_openai import run_public_resume_optimization
 from .resume_optimization import ResumeOptimizationReport
@@ -152,6 +160,40 @@ def render_resume_optimization(
             "PDF · DOCX · TXT",
         ),
     )
+
+    with st.expander("Explore a fictional example — no sign-in or API call"):
+        st.caption(
+            "This manually authored example demonstrates the "
+            "expected report format and evidence-grounding rules."
+        )
+
+        st.subheader("Sample resume")
+        st.code(SAMPLE_RESUME, language=None)
+
+        st.subheader("Sample job description")
+        st.code(SAMPLE_JOB_DESCRIPTION, language=None)
+
+        example_report = load_saved_resume_example()
+
+        results = evaluate_saved_resume_example(example_report)
+
+        st.metric(
+            "Offline quality checks passed",
+            f"{sum(results.values())}/{len(results)}",
+        )
+
+        for check, passed in results.items():
+            if passed:
+                st.success(check)
+            else:
+                st.error(check)
+
+        st.caption(
+            "These checks evaluate one manually authored fictional "
+            "example, not the general accuracy of the AI model."
+        )
+
+        render_report(example_report)
 
     if config is None or not config.enabled or not config.is_ready:
         clear_report()
