@@ -1,5 +1,6 @@
 import asyncio
 from pathlib import Path
+import os
 
 import streamlit as st
 from dotenv import load_dotenv
@@ -484,7 +485,18 @@ if workspace != "career":
 career_tool = render_career_navigation()
 
 if career_tool == "resume":
-    render_resume_optimization(public_analysis_config)
+    resume_live_enabled = (
+        os.getenv(
+            "ENABLE_PUBLIC_RESUME_OPTIMIZATION",
+            "false",
+        )
+        .strip()
+        .lower()
+        == "true"
+    )
+
+    render_resume_optimization(public_analysis_config if resume_live_enabled else None)
+
     render_footer()
     st.stop()
 

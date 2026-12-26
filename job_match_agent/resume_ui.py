@@ -14,6 +14,12 @@ from .public_analysis import (
     build_safety_identifier,
 )
 
+from .resume_exports import (
+    build_resume_report,
+    create_resume_optimization_pdf,
+)
+
+
 from .resume_demo import (
     SAMPLE_RESUME,
     SAMPLE_JOB_DESCRIPTION,
@@ -53,13 +59,17 @@ def clear_report() -> None:
     st.session_state.pop(USER_KEY, None)
 
 
-def render_report(report: ResumeOptimizationReport) -> None:
-    """Display a validated resume optimization report."""
+def render_report(
+    report: ResumeOptimizationReport,
+    *,
+    is_demo: bool = False,
+) -> None:
+    """Display and export a validated resume optimization report."""
 
     st.divider()
 
     render_section_header(
-        eyebrow="Your optimization results",
+        eyebrow=("Fictional demonstration" if is_demo else "Your optimization results"),
         title="Resume recommendations",
         description=(
             "Review each suggestion carefully before "
@@ -98,11 +108,15 @@ def render_report(report: ResumeOptimizationReport) -> None:
         with st.container(border=True):
             st.markdown(f"#### Improvement {index}")
 
-            st.markdown("**Original wording**")
-            st.text(rewrite.original)
+            original_column, improved_column = st.columns(2)
 
-            st.markdown("**Suggested wording**")
-            st.text(rewrite.improved)
+            with original_column:
+                st.markdown("**Original wording**")
+                st.text(rewrite.original)
+
+            with improved_column:
+                st.markdown("**Suggested wording**")
+                st.text(rewrite.improved)
 
             st.markdown("**Why this helps**")
             st.text(rewrite.explanation)
@@ -125,8 +139,49 @@ def render_report(report: ResumeOptimizationReport) -> None:
         for question in report.clarification_questions:
             st.text(f"• {question}")
 
+    st.divider()
+    st.subheader("Export report")
+
+    file_prefix = "sample_resume_optimization" if is_demo else "resume_optimization"
+
+    markdown_report = build_resume_report(
+        report,
+        is_demo=is_demo,
+    )
+
+    pdf_report = create_resume_optimization_pdf(
+        report,
+        is_demo=is_demo,
+    )
+
+    pdf_column, markdown_column = st.columns(2)
+
+    with pdf_column:
+        st.download_button(
+            label="Download PDF",
+            data=pdf_report,
+            file_name=f"{file_prefix}.pdf",
+            mime="application/pdf",
+            key=f"{file_prefix}_pdf",
+            on_click="ignore",
+            icon=":material/picture_as_pdf:",
+            width="stretch",
+        )
+
+    with markdown_column:
+        st.download_button(
+            label="Download Markdown",
+            data=markdown_report,
+            file_name=f"{file_prefix}.md",
+            mime="text/markdown",
+            key=f"{file_prefix}_markdown",
+            on_click="ignore",
+            icon=":material/download:",
+            width="stretch",
+        )
+
     st.caption(
-        "AI-generated recommendations require human review. "
+        "Recommendations require human review. "
         "Verify every suggested qualification and achievement."
     )
 
@@ -193,7 +248,7 @@ def render_resume_optimization(
             "example, not the general accuracy of the AI model."
         )
 
-        render_report(example_report)
+        render_report(example_report, is_demo=True)
 
     if config is None or not config.enabled or not config.is_ready:
         clear_report()
