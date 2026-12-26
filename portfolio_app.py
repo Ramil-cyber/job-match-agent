@@ -5,6 +5,11 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from job_match_agent.pdf_utils import create_job_match_pdf
+from job_match_agent.platform_ui import (
+    render_platform_navigation,
+    render_platform_home,
+    render_module_preview,
+)
 from job_match_agent.public_analysis import (
     PublicAnalysisConfig,
     PublicAnalysisConfigurationError,
@@ -375,7 +380,7 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
 
 
 st.set_page_config(
-    page_title="Job Match Agent Portfolio",
+    page_title="Agentic AI Research & Career Assistant",
     page_icon="🎯",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -388,6 +393,16 @@ st.set_page_config(
 )
 
 apply_shared_styles()
+
+workspace = render_platform_navigation()
+
+if workspace == "home":
+    render_platform_home()
+    st.stop()
+
+if workspace != "career":
+    render_module_preview(workspace)
+    st.stop()
 
 sample_resume, sample_job, sample_report = load_sample_files()
 
@@ -550,8 +565,7 @@ with about_tab:
             ),
         )
     )
-    st.markdown(
-        """
+    st.markdown("""
 - **Private live agent:** Uses OpenAI for requirement matching, evidence-based
   reasoning, resume suggestions, and interview questions.
 - **Limited public agent:** Requires verified sign-in and enforces persistent
@@ -562,8 +576,7 @@ with about_tab:
   incomplete reports, accepts pasted text or safe PDF/DOCX/TXT extraction,
   constrains input and output size, performs safety screening, and supports PDF
   and Markdown downloads.
-        """
-    )
+        """)
     st.warning(
         "This project is a portfolio demonstration, not an automated hiring "
         "decision system. Results require human review."
