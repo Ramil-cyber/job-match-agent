@@ -81,7 +81,6 @@ def render_platform_home() -> None:
 
                 for tool in module.tools:
                     status = "Available" if tool.available else "Planned"
-
                     st.write(f"**{tool.name}** — {status}")
 
                 st.button(
@@ -91,6 +90,22 @@ def render_platform_home() -> None:
                     args=(module.name,),
                     width="stretch",
                 )
+
+
+def render_career_navigation() -> str:
+    """Display the career assistance tool selector."""
+
+    career = next(module for module in PLATFORM_MODULES if module.key == "career")
+
+    options = {tool.name: tool.key for tool in career.tools}
+
+    selected = st.selectbox(
+        "Choose a career assistance tool",
+        options=list(options),
+        key="career_tool_navigation",
+    )
+
+    return options[selected]
 
 
 def render_module_preview(module_key: str) -> None:
