@@ -3,6 +3,7 @@ from pathlib import Path
 
 import streamlit as st
 from dotenv import load_dotenv
+from job_match_agent.resume_ui import render_resume_optimization
 
 from job_match_agent.pdf_utils import create_job_match_pdf
 from job_match_agent.platform_ui import (
@@ -481,6 +482,11 @@ if workspace != "career":
 # ============================================================
 
 career_tool = render_career_navigation()
+
+if career_tool == "resume":
+    render_resume_optimization(public_analysis_config)
+    render_footer()
+    st.stop()
 
 if career_tool != "job_match":
     st.info("This career assistance tool is currently under development.")
