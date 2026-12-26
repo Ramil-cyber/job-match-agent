@@ -1,10 +1,18 @@
 import asyncio
 from pathlib import Path
+import os
 
 import streamlit as st
 from dotenv import load_dotenv
+from job_match_agent.resume_ui import render_resume_optimization
 
 from job_match_agent.pdf_utils import create_job_match_pdf
+from job_match_agent.platform_ui import (
+    render_career_navigation,
+    render_platform_navigation,
+    render_platform_home,
+    render_module_preview,
+)
 from job_match_agent.public_analysis import (
     PublicAnalysisConfig,
     PublicAnalysisConfigurationError,
@@ -41,6 +49,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 SAMPLE_RESUME_PATH = PROJECT_ROOT / "examples" / "sample_resume.txt"
 SAMPLE_JOB_PATH = PROJECT_ROOT / "examples" / "sample_job_description.txt"
 SAMPLE_REPORT_PATH = PROJECT_ROOT / "examples" / "sample_job_match_report.md"
+
 # Root-level Streamlit secrets are exposed as environment variables in the
 # deployed app. Locally, load the same settings from the ignored .env file.
 load_dotenv()
@@ -70,6 +79,7 @@ def render_report_downloads(report: str, file_prefix: str) -> None:
     pdf_report = create_job_match_pdf(report)
     st.markdown("#### Export report")
     st.caption("Keep a portable copy for review, notes, or interview preparation.")
+
     pdf_column, markdown_column = st.columns(2)
 
     with pdf_column:
@@ -102,7 +112,9 @@ def render_live_session_report() -> None:
         return
 
     report_markdown = st.session_state.public_job_match_report
+
     st.divider()
+
     render_section_header(
         eyebrow="Your result",
         title="Analysis complete",
@@ -111,9 +123,15 @@ def render_live_session_report() -> None:
             "or using any suggestion."
         ),
     )
+
     with st.container(border=True):
         st.markdown(report_markdown)
-    render_report_downloads(report_markdown, "public_openai_job_match_report")
+
+    render_report_downloads(
+        report_markdown,
+        "public_openai_job_match_report",
+    )
+
     st.caption(
         "AI-generated guidance. Verify every result before using it in a "
         "job application."
@@ -139,11 +157,13 @@ def quota_denial_message(decision: QuotaDecision) -> str:
             "You have used all public OpenAI analysis attempts available to "
             "this account."
         )
+
     if decision.denial_reason == "daily_limit":
         return (
             "The public demo has reached today's shared analysis limit. "
             "Please try again tomorrow."
         )
+
     if decision.denial_reason == "total_limit":
         return (
             "The public demo has reached its overall analysis allowance and "
@@ -185,12 +205,14 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
             "Sign in with Google to use the limited live analysis. Viewing the "
             "saved fictional example does not require sign-in."
         )
+
         st.button(
             "Sign in with Google",
             on_click=st.login,
             type="primary",
             width="stretch",
         )
+
         return
 
     issuer = str(getattr(st.user, "iss", "")).strip()
@@ -199,7 +221,13 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
 
     if not issuer or not subject or email_verified not in (True, "true", "True"):
         st.error("The signed-in account could not be verified.")
-        st.button("Sign out", on_click=st.logout, width="stretch")
+
+        st.button(
+            "Sign out",
+            on_click=st.logout,
+            width="stretch",
+        )
+
         return
 
     user_key = build_private_user_key(
@@ -213,8 +241,11 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
         st.session_state.public_report_user = user_key
 
     account_column, logout_column = st.columns([3, 1])
+
     display_name = str(getattr(st.user, "name", "Signed-in user")).strip()
+
     account_column.text(f"Signed in as {display_name or 'Verified user'}")
+
     logout_column.button(
         "Sign out",
         on_click=st.logout,
@@ -226,31 +257,52 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
             supabase_url=config.supabase_url,
             secret_key=config.supabase_secret_key,
         )
+
         current_quota = quota_client.read_quota(
             user_key=user_key,
             config=config,
         )
+
     except (PublicAnalysisConfigurationError, QuotaServiceError):
         st.error(
             "The usage-limit service is temporarily unavailable. No OpenAI "
             "request was made."
         )
+
         render_live_session_report()
         return
 
     remaining_column, limit_column, format_column = st.columns(3)
+
     remaining_column.metric(
         "Analyses remaining",
         f"{current_quota.user_remaining}/{config.user_limit}",
     )
-    limit_column.metric("Per-account allowance", config.user_limit)
-    format_column.metric("Accepted formats", "PDF · DOCX · TXT")
+
+    limit_column.metric(
+        "Per-account allowance",
+        config.user_limit,
+    )
+
+    format_column.metric(
+        "Accepted formats",
+        "PDF · DOCX · TXT",
+    )
 
     render_workflow_steps(
         (
-            ("Add your resume", "Paste text or upload a readable document."),
-            ("Add the role", "Provide the complete job description."),
-            ("Review the report", "Check every claim before using it."),
+            (
+                "Add your resume",
+                "Paste text or upload a readable document.",
+            ),
+            (
+                "Add the role",
+                "Provide the complete job description.",
+            ),
+            (
+                "Review the report",
+                "Check every claim before using it.",
+            ),
         )
     )
 
@@ -264,6 +316,7 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
         "extracted from uploads are sent to OpenAI for this analysis and are "
         "not saved by this app."
     )
+
     st.caption(
         "Each submitted analysis reserves one account attempt before any API "
         "request. The attempt remains counted if processing later fails."
@@ -273,7 +326,9 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
 
     with resume_column, st.container(border=True):
         st.markdown("#### 1 · Resume")
+
         st.caption("Use fictional or carefully redacted information.")
+
         resume_input = render_document_input(
             "Resume",
             key_prefix="public_resume",
@@ -283,7 +338,9 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
 
     with job_column, st.container(border=True):
         st.markdown("#### 2 · Job description")
+
         st.caption("Include required and preferred qualifications.")
+
         job_description_input = render_document_input(
             "Job Description",
             key_prefix="public_job_description",
@@ -293,11 +350,13 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
 
     with st.container(border=True):
         st.markdown("#### 3 · Review and analyze")
+
         privacy_confirmed = st.checkbox(
             "I confirm that I removed sensitive personal information and "
             "understand that pasted text or uploaded document content will be "
             "sent to OpenAI."
         )
+
         submitted = st.button(
             "Analyze job match",
             type="primary",
@@ -309,6 +368,7 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
     if submitted:
         resume_text = resume_input.text
         job_description_text = job_description_input.text
+
         validation_message = validate_public_inputs(
             resume=resume_text,
             job_description=job_description_text,
@@ -317,10 +377,13 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
 
         if resume_input.error or job_description_input.error:
             st.error("Resolve the document upload error before analyzing.")
+
         elif validation_message:
             st.error(validation_message)
+
         elif not privacy_confirmed:
             st.error("Please confirm the privacy notice before continuing.")
+
         else:
             st.session_state.public_job_match_report = None
 
@@ -329,14 +392,17 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
                     user_key=user_key,
                     config=config,
                 )
+
             except QuotaServiceError:
                 st.error(
                     "The usage-limit service is temporarily unavailable. "
                     "No OpenAI request was made."
                 )
+
             else:
                 if not reservation.allowed:
                     st.warning(quota_denial_message(reservation))
+
                 else:
                     try:
                         with st.spinner(
@@ -353,16 +419,19 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
                             )
 
                         st.session_state.public_job_match_report = report
+
                         st.success(
                             "Analysis complete. "
                             f"{reservation.user_remaining} account attempt(s) "
                             "remain."
                         )
+
                     except PublicInputRejectedError:
                         st.error(
                             "The submitted text could not be processed by this "
                             "public demo. This attempt was counted."
                         )
+
                     # Convert provider, network, and validation failures into a
                     # generic message so no internal or secret details leak.
                     except Exception:  # noqa: BLE001
@@ -374,8 +443,12 @@ def render_live_analysis(config: PublicAnalysisConfig | None) -> None:
     render_live_session_report()
 
 
+# ============================================================
+# PLATFORM CONFIGURATION
+# ============================================================
+
 st.set_page_config(
-    page_title="Job Match Agent Portfolio",
+    page_title="Agentic AI Research & Career Assistant",
     page_icon="🎯",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -388,6 +461,53 @@ st.set_page_config(
 )
 
 apply_shared_styles()
+
+
+# ============================================================
+# PLATFORM WORKSPACE NAVIGATION
+# ============================================================
+
+workspace = render_platform_navigation()
+
+if workspace == "home":
+    render_platform_home()
+    st.stop()
+
+if workspace != "career":
+    render_module_preview(workspace)
+    st.stop()
+
+
+# ============================================================
+# CAREER ASSISTANCE TOOL NAVIGATION
+# ============================================================
+
+career_tool = render_career_navigation()
+
+if career_tool == "resume":
+    resume_live_enabled = (
+        os.getenv(
+            "ENABLE_PUBLIC_RESUME_OPTIMIZATION",
+            "false",
+        )
+        .strip()
+        .lower()
+        == "true"
+    )
+
+    render_resume_optimization(public_analysis_config if resume_live_enabled else None)
+
+    render_footer()
+    st.stop()
+
+if career_tool != "job_match":
+    st.info("This career assistance tool is currently under development.")
+    st.stop()
+
+
+# ============================================================
+# EXISTING JOB MATCH AGENT
+# ============================================================
 
 sample_resume, sample_job, sample_report = load_sample_files()
 
@@ -406,17 +526,24 @@ render_hero(
         "PDF · DOCX · TXT",
     ),
 )
+
 if public_analysis_config and public_analysis_config.enabled:
     st.info(
         "Signed-in users can run limited live OpenAI analysis. The saved "
         "fictional example remains available without sign-in or an API call."
     )
+
 else:
     st.info(
         "The saved fictional OpenAI example is available without an API call. "
         "Live public analysis remains safely disabled until its protections "
         "are configured and tested."
     )
+
+
+# ============================================================
+# JOB MATCH AGENT TABS
+# ============================================================
 
 if public_analysis_config is None or public_analysis_config.enabled:
     live_tab, report_tab, evaluation_tab, about_tab = st.tabs(
@@ -430,6 +557,7 @@ if public_analysis_config is None or public_analysis_config.enabled:
 
     with live_tab:
         render_live_analysis(public_analysis_config)
+
 else:
     report_tab, evaluation_tab, about_tab = st.tabs(
         [
@@ -439,6 +567,10 @@ else:
         ]
     )
 
+
+# ============================================================
+# SAVED OPENAI EXAMPLE
+# ============================================================
 
 with report_tab:
     render_section_header(
@@ -451,24 +583,46 @@ with report_tab:
     )
 
     source_column, requirement_column, api_column = st.columns(3)
-    source_column.metric("Report source", "Saved OpenAI output")
-    requirement_column.metric("Requirements evaluated", "8")
-    api_column.metric("API calls to view", "0")
+
+    source_column.metric(
+        "Report source",
+        "Saved OpenAI output",
+    )
+
+    requirement_column.metric(
+        "Requirements evaluated",
+        "8",
+    )
+
+    api_column.metric(
+        "API calls to view",
+        "0",
+    )
 
     with st.expander("View the fictional sample inputs"):
         st.markdown("#### Resume")
         st.code(sample_resume, language=None)
+
         st.markdown("#### Job description")
         st.code(sample_job, language=None)
 
     with st.container(border=True):
         st.markdown(sample_report)
-    render_report_downloads(sample_report, "sample_openai_job_match_report")
+
+    render_report_downloads(
+        sample_report,
+        "sample_openai_job_match_report",
+    )
+
     st.caption(
         "AI-generated guidance. Verify every result before using it in a job "
         "application."
     )
 
+
+# ============================================================
+# QUALITY EVALUATION
+# ============================================================
 
 with evaluation_tab:
     render_section_header(
@@ -479,6 +633,7 @@ with evaluation_tab:
             "check is local, transparent, and makes no API call."
         ),
     )
+
     st.info(
         "This reproducible smoke test compares the saved OpenAI report with "
         "eight human-labeled expected assessments. Opening this tab makes no "
@@ -486,22 +641,28 @@ with evaluation_tab:
     )
 
     openai_assessments = extract_assessments(sample_report)
+
     metrics = calculate_metrics(openai_assessments)
+
     accuracy_column, false_positive_column, missed_match_column = st.columns(3)
+
     accuracy_column.metric(
         "Expected labels matched",
         f"{metrics['correct']}/{metrics['total']}",
     )
+
     false_positive_column.metric(
         "False qualification claims",
         metrics["false_positive_claims"],
     )
+
     missed_match_column.metric(
         "Missed demonstrated matches",
         metrics["missed_demonstrated_matches"],
     )
 
     st.markdown("#### Assessment details")
+
     st.table(
         [
             {
@@ -522,6 +683,10 @@ with evaluation_tab:
     )
 
 
+# ============================================================
+# HOW IT WORKS
+# ============================================================
+
 with about_tab:
     render_section_header(
         eyebrow="System overview",
@@ -531,6 +696,7 @@ with about_tab:
             "public experience, and the zero-cost saved demonstration."
         ),
     )
+
     render_feature_grid(
         (
             (
@@ -550,8 +716,8 @@ with about_tab:
             ),
         )
     )
-    st.markdown(
-        """
+
+    st.markdown("""
 - **Private live agent:** Uses OpenAI for requirement matching, evidence-based
   reasoning, resume suggestions, and interview questions.
 - **Limited public agent:** Requires verified sign-in and enforces persistent
@@ -562,25 +728,29 @@ with about_tab:
   incomplete reports, accepts pasted text or safe PDF/DOCX/TXT extraction,
   constrains input and output size, performs safety screening, and supports PDF
   and Markdown downloads.
-        """
-    )
+        """)
+
     st.warning(
         "This project is a portfolio demonstration, not an automated hiring "
         "decision system. Results require human review."
     )
+
     source_column, issue_column = st.columns(2)
+
     source_column.link_button(
         "View source code on GitHub",
         "https://github.com/Ramil-cyber/job-match-agent",
         icon=":material/code:",
         width="stretch",
     )
+
     issue_column.link_button(
         "Report an application issue",
         "https://github.com/Ramil-cyber/job-match-agent/issues/new",
         icon=":material/bug_report:",
         width="stretch",
     )
+
     st.caption(
         "Do not include resumes, personal information, credentials, or secrets "
         "in a GitHub issue."

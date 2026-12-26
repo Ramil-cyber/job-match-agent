@@ -25,4 +25,4 @@ def test_available_tools():
         if tool.available
     ]
 
-    assert available_tools == ["job_match"]
+    assert available_tools == ["job_match", "resume"]

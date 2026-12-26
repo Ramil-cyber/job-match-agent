@@ -275,7 +275,11 @@ def _draw_footer(canvas, document) -> None:
     canvas.restoreState()
 
 
-def create_job_match_pdf(report_markdown: str) -> bytes:
+def create_job_match_pdf(
+    report_markdown: str,
+    *,
+    document_title: str = "Job Match Report",
+) -> bytes:
     """Convert a Markdown job-match report into PDF bytes."""
 
     if not isinstance(report_markdown, str) or not report_markdown.strip():
@@ -291,7 +295,7 @@ def create_job_match_pdf(report_markdown: str) -> bytes:
         rightMargin=PAGE_MARGIN,
         topMargin=PAGE_MARGIN,
         bottomMargin=0.75 * inch,
-        title="Job Match Report",
+        title=document_title,
         author="Job Match Agent",
     )
 
