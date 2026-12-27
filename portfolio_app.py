@@ -6,6 +6,7 @@ import streamlit as st
 from dotenv import load_dotenv
 from job_match_agent.resume_ui import render_resume_optimization
 from job_match_agent.cover_letter_ui import render_cover_letter_generator
+from job_match_agent.interview_ui import render_interview_preparation
 
 
 from job_match_agent.pdf_utils import create_job_match_pdf
@@ -516,6 +517,25 @@ if career_tool == "cover_letter":
 
     render_cover_letter_generator(
         public_analysis_config if cover_letter_live_enabled else None
+    )
+
+    render_footer()
+    st.stop()
+
+
+if career_tool == "interview":
+    interview_live_enabled = (
+        os.getenv(
+            "ENABLE_PUBLIC_INTERVIEW_PREPARATION",
+            "false",
+        )
+        .strip()
+        .lower()
+        == "true"
+    )
+
+    render_interview_preparation(
+        public_analysis_config if interview_live_enabled else None
     )
 
     render_footer()

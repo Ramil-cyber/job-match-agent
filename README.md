@@ -36,7 +36,7 @@ persistent usage limits, safety screening, and server-side credentials.
 | Job Match Agent | Implemented |
 | Resume Optimization | Implemented |
 | Cover Letter Generator | Implemented |
-| Interview Preparation | Planned |
+| Interview Preparation | Implemented |
 | Skill Gap Analysis | Planned |
 | Multi-Job Comparison | Planned |
 | Application Tracker | Planned |
@@ -101,6 +101,28 @@ live workflows when the required configuration is enabled.
 - Adds the applicant's name locally without another AI request.
 - Provides a fictional demonstration without API usage.
 
+### 4. Interview Preparation Assistant
+
+- Generates six personalized interview questions.
+- Includes two technical, two behavioral, one HR,
+  and one skill-gap clarification question.
+- Provides concise, interview-ready suggested answers.
+- Distinguishes experience-based, conceptual,
+  and clarification-based answers.
+- Provides STAR frameworks when sufficiently supported
+  by the submitted resume.
+- Helps users prepare truthful professional and academic examples.
+- Validates supporting resume excerpts and numerical claims
+  in experience-based answers.
+- Rejects duplicate questions and invalid category distributions.
+- Provides explanations of why interviewers may ask questions.
+- Generates individual preparation tips and overall recommendations.
+- Supports professional multipage PDF, Word (DOCX),
+  and Markdown exports.
+- Includes a manually authored fictional demonstration
+  with seven offline quality checks.
+- Uses protected authentication and shared persistent usage limits.
+
 ## Documentation
 
 - [Platform Architecture](docs/PLATFORM_ARCHITECTURE.md)
@@ -156,6 +178,8 @@ The application is designed to:
 - Use information supported by submitted source documents.
 - Avoid inventing qualifications, experience, or achievements.
 - Identify unsupported requirements separately.
+- Distinguish demonstrated experience from conceptual knowledge.
+- Avoid inventing missing behavioral interview details.
 - Treat submitted documents as data rather than instructions.
 - Reject incomplete or incorrectly structured AI output.
 - Require human review of generated content.
@@ -170,6 +194,10 @@ The application is designed to:
 
 Structured validation and evidence checks reduce risk but do not
 guarantee that every generated statement is factually correct.
+
+Conceptual interview answers require independent technical review.
+Clarification-based answers must be personalized using the
+candidate's actual knowledge and experience.
 
 The application is an educational and professional assistance tool,
 not an automated hiring decision system.
@@ -215,6 +243,11 @@ job-match-agent/
 │   ├── cover_letter_ui.py
 │   ├── cover_letter_demo.py
 │   ├── cover_letter_exports.py
+│   ├── interview_preparation.py
+│   ├── interview_openai.py
+│   ├── interview_ui.py
+│   ├── interview_demo.py
+│   ├── interview_exports.py
 │   ├── document_extraction.py
 │   ├── report_validation.py
 │   ├── quality_benchmark.py
@@ -267,7 +300,7 @@ Open:
 
 http://localhost:8501
 
-Select Career Assistance and explore one of the three implemented
+Select Career Assistance and explore one of the four implemented
 tools.
 
 Fictional demonstrations require no sign-in or OpenAI API calls.
@@ -283,6 +316,7 @@ The additional tools also require their respective feature flags.
 ENABLE_PUBLIC_OPENAI_ANALYSIS=false
 ENABLE_PUBLIC_RESUME_OPTIMIZATION=false
 ENABLE_PUBLIC_COVER_LETTER_GENERATION=false
+ENABLE_PUBLIC_INTERVIEW_PREPARATION=false
 ```
 
 Keep these settings disabled during initial setup and offline testing.
@@ -312,9 +346,10 @@ for configuration and rollout instructions.
 | General maximum output tokens | 3,000 |
 | Resume optimization output cap | 2,500 tokens |
 | Cover letter generation output cap | 2,500 tokens |
+| Interview preparation output cap | 3,000 tokens |
 
-Job Match Agent, Resume Optimization, and Cover Letter Generator
-share the same persistent usage allowance.
+Job Match Agent, Resume Optimization, Cover Letter Generator,
+and Interview Preparation share the same persistent usage allowance.
 
 One submitted workflow reserves one attempt before any OpenAI
 request.
@@ -378,8 +413,18 @@ The saved example matched eight of eight expected labels with
 zero false-positive qualification claims and zero missed demonstrated
 matches.
 
-Resume Optimization and Cover Letter Generator include manually
-authored fictional examples and offline quality checks.
+Resume Optimization, Cover Letter Generator, and Interview Preparation
+include manually authored fictional examples and offline quality checks.
+
+The Interview Preparation demonstration checks:
+
+- Report structure and supporting resume evidence.
+- Required interview category distribution.
+- Representation of documented dashboard experience.
+- Preservation of a documented numerical achievement.
+- Consistency of the STAR framework with expected evidence.
+- Inclusion of a conceptual technical answer.
+- Honest treatment of an undocumented cloud qualification.
 
 These evaluations demonstrate selected workflow behavior and do
 not establish general model accuracy.
@@ -392,10 +437,10 @@ Run the complete test suite:
 python -m pytest -q
 ```
 
-Phase 8 integration milestone:
+Phase 9 integration milestone:
 
 ```text
-228 passed
+341 passed
 ```
 
 Automated coverage includes:
@@ -407,6 +452,9 @@ Automated coverage includes:
 - Pydantic schema validation.
 - Resume evidence and rewrite validation.
 - Cover letter evidence and numerical-claim validation.
+- Interview category distribution and duplicate-question validation.
+- Experience-based, conceptual, and clarification answer modes.
+- STAR framework and supporting evidence validation.
 - PDF, Word, and Markdown exports.
 - Fictional demonstration evaluation.
 - Workspace navigation and feature controls.
@@ -435,19 +483,23 @@ must never be committed to Git.
 
 ## Current Limitations
 
-- AI-generated recommendations and letters require human verification.
+- AI-generated recommendations, letters, and interview answers
+  require human verification.
 - Evidence excerpt validation does not guarantee semantic accuracy.
-- public live workflows depend on external service availability.
+- Conceptual answers may contain incorrect technical explanations.
+- Complete STAR frameworks depend on sufficiently detailed
+  resume evidence.
+- Public live workflows depend on external service availability.
 - Free-tier hosting and database resources have operational limits.
 - Supported uploads include readable PDF, DOCX, and UTF-8 TXT.
 - Image-only and scanned documents require separate OCR processing.
 - PDF exports have font and page-size constraints.
-- Word exports target one page, but pagination may vary by editor.
+- Word cover letter exports target one page,
+  but pagination may vary by editor.
 - The current fictional evaluations cover a limited number of scenarios.
 
 ## Future Development
 
-- Interview Preparation
 - Skill Gap Analysis
 - Multi-Job Comparison
 - Application Tracker

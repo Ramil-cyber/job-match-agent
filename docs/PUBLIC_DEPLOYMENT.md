@@ -10,6 +10,7 @@ The separate `web_app.py` deployment remains private.
 - Job Match Agent
 - Resume Optimization
 - Cover Letter Generator
+- Interview Preparation Assistant
 
 Each tool provides a fictional demonstration that does not require
 sign-in or OpenAI API calls.
@@ -22,6 +23,7 @@ The following settings control live public functionality.
 ENABLE_PUBLIC_OPENAI_ANALYSIS = "false"
 ENABLE_PUBLIC_RESUME_OPTIMIZATION = "false"
 ENABLE_PUBLIC_COVER_LETTER_GENERATION = "false"
+ENABLE_PUBLIC_INTERVIEW_PREPARATION = "false"
 ```
 
 | Setting | Purpose |
@@ -29,8 +31,9 @@ ENABLE_PUBLIC_COVER_LETTER_GENERATION = "false"
 | ENABLE_PUBLIC_OPENAI_ANALYSIS | Master public AI switch and Job Match live analysis |
 | ENABLE_PUBLIC_RESUME_OPTIMIZATION | Additional resume optimization switch |
 | ENABLE_PUBLIC_COVER_LETTER_GENERATION | Additional cover letter generation switch |
+| ENABLE_PUBLIC_INTERVIEW_PREPARATION | Additional interview preparation switch |
 
-The master public AI switch must be enabled before either
+The master public AI switch must be enabled before any
 additional tool can run live.
 
 All live workflows require valid authentication, quota storage,
@@ -65,6 +68,7 @@ the application must not initiate the AI workflow.
 | General generation output | 3,000 tokens |
 | Resume optimization output | At most 2,500 tokens |
 | Cover letter generation output | At most 2,500 tokens |
+| Interview preparation output | At most 3,000 tokens |
 | Job Match agent turns | 1 |
 
 All implemented public career tools share these persistent account,
@@ -77,7 +81,7 @@ Reserved attempts remain counted if later processing fails.
 Create a dedicated Supabase project containing no unrelated
 or private data.
 
-Run the contents of:
+For a new installation, run the contents of:
 
 ```text
 database/quota_schema.sql
@@ -175,6 +179,8 @@ Run:
 python -m pytest -q
 ```
 
+The Phase 9 integration milestone contains 341 passing automated tests.
+
 Start the portfolio:
 
 ```bash
@@ -184,13 +190,19 @@ python -m streamlit run portfolio_app.py
 Verify the following:
 
 - All three main workspaces are accessible.
-- All three implemented career tools can be selected.
+- All four implemented career tools can be selected.
 - Fictional examples display without authentication.
 - Offline quality evaluations display.
+- Interview questions and STAR frameworks are readable.
 - Report downloads function correctly.
 - Disabled features do not display live submission forms.
 - Missing authentication or unavailable quota storage prevents
   live AI requests.
+
+Check the interface at desktop and narrow browser widths.
+
+Verify keyboard navigation, document input controls,
+and downloadable report accessibility.
 
 These checks do not require paid API calls.
 
@@ -213,13 +225,21 @@ enabling additional live functionality.
 After configuration and safeguards have been verified, enable
 only the workflows intended for public use.
 
-Example configuration enabling all three implemented tools:
+The following is an example configuration enabling all four
+implemented tools:
 
 ```toml
 ENABLE_PUBLIC_OPENAI_ANALYSIS = "true"
 ENABLE_PUBLIC_RESUME_OPTIMIZATION = "true"
 ENABLE_PUBLIC_COVER_LETTER_GENERATION = "true"
+ENABLE_PUBLIC_INTERVIEW_PREPARATION = "true"
 ```
+
+This example is not a recommendation to enable every tool
+simultaneously.
+
+Enable only the features appropriate for the available
+OpenAI budget and operational requirements.
 
 These settings belong in server-side Streamlit secrets.
 
@@ -243,6 +263,16 @@ When the owner authorizes API usage:
 7. Review the generated result and supporting evidence.
 8. Verify the downloadable documents.
 9. Inspect Supabase counters and OpenAI usage.
+
+For interview preparation, additionally verify:
+
+- Exactly six questions are generated.
+- The required interview category distribution is preserved.
+- Experience-based answers contain supporting resume excerpts.
+- Conceptual answers do not claim undocumented experience.
+- STAR frameworks do not introduce unsupported details.
+- Skill-gap questions distinguish missing evidence
+  from confirmed lack of experience.
 
 A successful offline demonstration does not establish that the
 live provider workflow has been tested end to end.
@@ -271,7 +301,105 @@ and some characters may require a different export format.
 
 Users must review the letter before submitting it.
 
-## 10. Stored Data and Privacy
+## 10. Interview Preparation Assistant
+
+The Interview Preparation Assistant generates a structured
+preparation guide containing six personalized questions:
+
+- Two technical questions.
+- Two behavioral questions.
+- One HR and motivation question.
+- One skill-gap clarification question.
+
+### Answer Modes
+
+The assistant distinguishes three answer modes:
+
+1. Experience-based answers use documented resume evidence.
+2. Conceptual answers demonstrate technical understanding
+   without claiming undocumented professional experience.
+3. Clarification-based answers help candidates identify
+   and prepare missing personal or professional details.
+
+### STAR Framework
+
+Experience-based behavioral answers may contain a STAR framework:
+
+- Situation
+- Task
+- Action
+- Result
+
+The assistant is instructed to omit the framework when
+the available resume evidence is insufficient.
+
+The validation layer checks the report structure, supporting
+resume excerpts, answer-mode constraints, category distribution,
+duplicate questions, and certain unsupported numerical claims.
+
+These checks cannot guarantee the factual or semantic accuracy
+of every generated statement.
+
+### Interview Preparation Interface
+
+The interface provides:
+
+- Overall preparation guidance.
+- Personalized interview questions.
+- Explanations of why questions may be asked.
+- Suggested answers.
+- Supporting resume excerpts.
+- STAR frameworks where appropriate.
+- Individual preparation tips.
+- Overall preparation recommendations.
+
+### Interview Report Exports
+
+Users can download:
+
+- Professional multipage PDF reports.
+- Editable Word (DOCX) reports.
+- Portable Markdown reports.
+
+All three formats use the same structured report content.
+
+Reports include questions, suggested answers, STAR frameworks,
+supporting evidence, preparation tips, and recommendations.
+
+If the PDF font cannot display particular characters,
+Word and Markdown exports remain alternative formats.
+
+### Fictional Demonstration
+
+The manually authored example includes seven offline quality checks.
+
+It requires no Google sign-in or OpenAI API calls.
+
+The checks evaluate the fictional scenario and do not establish
+the general accuracy of the AI model.
+
+### Protected Live Workflow
+
+Live interview preparation is disabled by default.
+
+It requires both of the following settings to be enabled:
+
+```toml
+ENABLE_PUBLIC_OPENAI_ANALYSIS = "true"
+ENABLE_PUBLIC_INTERVIEW_PREPARATION = "true"
+```
+
+All live requests share the existing persistent account,
+daily, and overall usage limits.
+
+The workflow performs safety screening and one constrained
+generation request without automatic generation retries.
+
+Generated interview answers require human verification.
+
+The tool does not guarantee interview success.
+
+## 11. Stored Data and Privacy
 
 The quota database stores:
 
@@ -287,10 +415,15 @@ quota database.
 
 Uploaded documents are processed in memory.
 
+Generated public reports remain in the active session.
+
 Submitted text is sent to OpenAI during live processing and
 remains subject to the provider's data-handling terms.
 
-## 11. Cost Controls
+Users should submit only fictional or carefully redacted
+information.
+
+## 12. Cost Controls
 
 All public career tools share the same persistent usage allowance.
 
@@ -305,6 +438,9 @@ but they do not guarantee an exact monetary spending ceiling.
 
 Monitor OpenAI usage and available credits.
 
+Do not assume that each newly implemented tool receives
+a separate account allowance.
+
 ## Emergency Stop
 
 Disable the master public AI setting:
@@ -318,6 +454,7 @@ Optionally disable the additional feature flags:
 ```toml
 ENABLE_PUBLIC_RESUME_OPTIMIZATION = "false"
 ENABLE_PUBLIC_COVER_LETTER_GENERATION = "false"
+ENABLE_PUBLIC_INTERVIEW_PREPARATION = "false"
 ```
 
 Verify that new live submissions are unavailable while fictional
