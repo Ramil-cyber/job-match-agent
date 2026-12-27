@@ -11,6 +11,7 @@ The separate `web_app.py` deployment remains private.
 - Resume Optimization
 - Cover Letter Generator
 - Interview Preparation Assistant
+- Skill Gap Analysis
 
 Each tool provides a fictional demonstration that does not require
 sign-in or OpenAI API calls.
@@ -24,6 +25,7 @@ ENABLE_PUBLIC_OPENAI_ANALYSIS = "false"
 ENABLE_PUBLIC_RESUME_OPTIMIZATION = "false"
 ENABLE_PUBLIC_COVER_LETTER_GENERATION = "false"
 ENABLE_PUBLIC_INTERVIEW_PREPARATION = "false"
+ENABLE_PUBLIC_SKILL_GAP_ANALYSIS = "false"
 ```
 
 | Setting | Purpose |
@@ -32,6 +34,7 @@ ENABLE_PUBLIC_INTERVIEW_PREPARATION = "false"
 | ENABLE_PUBLIC_RESUME_OPTIMIZATION | Additional resume optimization switch |
 | ENABLE_PUBLIC_COVER_LETTER_GENERATION | Additional cover letter generation switch |
 | ENABLE_PUBLIC_INTERVIEW_PREPARATION | Additional interview preparation switch |
+| ENABLE_PUBLIC_SKILL_GAP_ANALYSIS | Additional skill gap analysis switch |
 
 The master public AI switch must be enabled before any
 additional tool can run live.
@@ -69,10 +72,11 @@ the application must not initiate the AI workflow.
 | Resume optimization output | At most 2,500 tokens |
 | Cover letter generation output | At most 2,500 tokens |
 | Interview preparation output | At most 3,000 tokens |
+| Skill gap analysis output | At most 3,000 tokens |
 | Job Match agent turns | 1 |
 
-All implemented public career tools share these persistent account,
-daily, and overall usage limits.
+All five implemented public career tools share these persistent
+account, daily, and overall usage limits.
 
 Reserved attempts remain counted if later processing fails.
 
@@ -99,6 +103,9 @@ The schema provides:
 
 For an existing healthy deployment, the same quota database can
 be reused for the additional career tools.
+
+Skill Gap Analysis does not require a separate quota database
+or an additional database schema.
 
 Do not reset existing usage counters when introducing a new tool.
 
@@ -129,6 +136,9 @@ Use the owner's Google test account during initial testing.
 
 The application requests standard identity information and does
 not require access to Google Drive or Gmail.
+
+All implemented public career tools use the existing
+Google authentication configuration.
 
 ## 3. Generate Independent Secrets
 
@@ -171,6 +181,15 @@ git check-ignore -v .streamlit/secrets.toml
 
 Keep live feature flags disabled during offline testing.
 
+For existing installations, add the new Skill Gap Analysis
+feature flag to the existing configuration when needed:
+
+```toml
+ENABLE_PUBLIC_SKILL_GAP_ANALYSIS = "false"
+```
+
+No additional API key or authentication credential is needed.
+
 ## 5. Verify the Application Locally
 
 Run:
@@ -179,7 +198,8 @@ Run:
 python -m pytest -q
 ```
 
-The Phase 9 integration milestone contains 341 passing automated tests.
+The Phase 10 integration milestone contains 469 passing
+automated tests.
 
 Start the portfolio:
 
@@ -190,10 +210,14 @@ python -m streamlit run portfolio_app.py
 Verify the following:
 
 - All three main workspaces are accessible.
-- All four implemented career tools can be selected.
+- All five implemented career tools can be selected.
 - Fictional examples display without authentication.
 - Offline quality evaluations display.
 - Interview questions and STAR frameworks are readable.
+- Skill assessment status counts display correctly.
+- Skill development priorities are clearly distinguished.
+- All three skill development roadmap milestones are visible.
+- Learning activities include target skills and completion criteria.
 - Report downloads function correctly.
 - Disabled features do not display live submission forms.
 - Missing authentication or unavailable quota storage prevents
@@ -220,12 +244,21 @@ have been reviewed.
 Verify the public fictional examples and downloads before
 enabling additional live functionality.
 
+For the new Skill Gap Analysis workflow, the following setting
+can remain disabled during deployment:
+
+```toml
+ENABLE_PUBLIC_SKILL_GAP_ANALYSIS = "false"
+```
+
+The fictional demonstration remains accessible.
+
 ## 7. Enable Individual Live Features
 
 After configuration and safeguards have been verified, enable
 only the workflows intended for public use.
 
-The following is an example configuration enabling all four
+The following is an example configuration enabling all five
 implemented tools:
 
 ```toml
@@ -233,6 +266,7 @@ ENABLE_PUBLIC_OPENAI_ANALYSIS = "true"
 ENABLE_PUBLIC_RESUME_OPTIMIZATION = "true"
 ENABLE_PUBLIC_COVER_LETTER_GENERATION = "true"
 ENABLE_PUBLIC_INTERVIEW_PREPARATION = "true"
+ENABLE_PUBLIC_SKILL_GAP_ANALYSIS = "true"
 ```
 
 This example is not a recommendation to enable every tool
@@ -273,6 +307,22 @@ For interview preparation, additionally verify:
 - STAR frameworks do not introduce unsupported details.
 - Skill-gap questions distinguish missing evidence
   from confirmed lack of experience.
+
+For Skill Gap Analysis, additionally verify:
+
+- Both the resume and target job description are required.
+- Skill assessments reflect the submitted source documents.
+- Requirement and resume evidence excerpts are supported.
+- Required and preferred skills are clearly distinguished.
+- Missing documentation is not presented as confirmed
+  lack of ability.
+- Development priorities match skill status and importance.
+- The roadmap contains the 30-, 60-, and 90-day milestones.
+- Learning activities reference assessed skills.
+- Identified gaps receive appropriate development coverage.
+- Completion criteria are practical and measurable.
+- PDF, Word, and Markdown downloads contain the expected report.
+- Viewing or exporting the result does not reserve another attempt.
 
 A successful offline demonstration does not establish that the
 live provider workflow has been tested end to end.
@@ -399,7 +449,200 @@ Generated interview answers require human verification.
 
 The tool does not guarantee interview success.
 
-## 11. Stored Data and Privacy
+## 11. Skill Gap Analysis
+
+The Skill Gap Analysis assistant helps users identify differences
+between documented professional experience and the qualifications
+of a target position.
+
+Both the resume and job description are required.
+
+The resulting report contains:
+
+- Overall professional development guidance.
+- Individual evidence-grounded skill assessments.
+- Required and preferred qualification distinctions.
+- Development priorities.
+- A structured 90-day learning roadmap.
+- Clarification questions.
+
+### Skill Assessment Categories
+
+The assistant distinguishes three evidence categories:
+
+| Category | Meaning |
+|---|---|
+| Demonstrated | The resume contains sufficient supporting evidence for the assessment |
+| Partially demonstrated | The resume contains relevant but incomplete supporting evidence |
+| Not documented | Sufficient supporting evidence was not found in the submitted resume |
+
+The absence of resume evidence does not establish that
+a person lacks a particular skill.
+
+Users should verify the classification against their actual
+professional and academic experience.
+
+### Development Priorities
+
+Development priorities are derived from the assessed skill status
+and the importance of the qualification.
+
+| Qualification | Skill status | Development priority |
+|---|---|---|
+| Required | Demonstrated | Maintain |
+| Required | Partially demonstrated | High |
+| Required | Not documented | High |
+| Preferred | Demonstrated | Maintain |
+| Preferred | Partially demonstrated | Medium |
+| Preferred | Not documented | Medium |
+
+The interface provides descriptive counts of assessed skills
+and development priorities.
+
+These counts are not ATS scores, hiring probabilities,
+or standardized measurements of professional ability.
+
+### Evidence Validation
+
+The structured validation layer checks:
+
+- Required report fields.
+- Supporting job-description excerpts.
+- Supporting resume excerpts.
+- Consistency of skill status and evidence availability.
+- Duplicate skill names.
+- Roadmap milestone ordering.
+- References to assessed skills.
+- Duplicate target skills within learning activities.
+- Development coverage for identified gaps.
+- Appropriate early attention to high-priority gaps.
+
+Validation reduces the risk of unsupported or inconsistent outputs
+but does not guarantee the semantic accuracy of every assessment.
+
+### 90-Day Development Roadmap
+
+The report organizes suggested professional development activities
+into three chronological stages.
+
+#### Days 1–30
+
+- Strengthen foundational capabilities.
+- Address high-priority gaps.
+- Identify practical learning objectives.
+
+#### Days 31–60
+
+- Apply developing skills to practical exercises.
+- Build relevant projects or demonstrations.
+- Document technical progress.
+
+#### Days 61–90
+
+- Consolidate acquired knowledge.
+- Develop portfolio-ready evidence where appropriate.
+- Review progress and identify additional learning needs.
+
+Each stage includes a learning objective and recommended activities.
+
+Each activity identifies:
+
+- Relevant target skills.
+- A practical learning activity.
+- A measurable completion criterion.
+
+The actual learning sequence depends on the submitted documents
+and generated recommendations.
+
+The roadmap is a planning aid and should be adapted to the user's
+experience, available resources, and learning schedule.
+
+Completion does not guarantee employment, professional proficiency,
+or certification.
+
+### Skill Gap Analysis Interface
+
+The interface provides:
+
+- A fictional demonstration without sign-in.
+- Descriptive skill assessment metrics.
+- Development priority metrics.
+- Individual skill assessment cards.
+- Job-description evidence excerpts.
+- Supporting resume evidence.
+- Assessment explanations.
+- Chronological roadmap stages.
+- Learning activities and completion criteria.
+- Clarification questions.
+- Downloadable reports.
+
+### Skill Gap Report Exports
+
+Users can download:
+
+- Professional multipage PDF reports.
+- Editable Word (DOCX) reports.
+- Portable Markdown reports.
+
+All formats are generated from the same structured report.
+
+Exported reports include the skill assessments, development
+priorities, source evidence, 90-day learning roadmap,
+and clarification questions.
+
+Exports are generated in memory and do not require additional
+OpenAI requests.
+
+If PDF generation cannot support particular characters,
+Word and Markdown remain alternative export formats.
+
+### Fictional Demonstration
+
+The manually authored fictional scenario includes four assessed
+skills:
+
+| Skill | Assessment |
+|---|---|
+| Python | Demonstrated |
+| Advanced SQL | Partially demonstrated |
+| AWS | Not documented |
+| Model Deployment | Not documented |
+
+The scenario contains a complete 90-day development roadmap
+and seven offline quality checks.
+
+It requires no Google sign-in or OpenAI API calls.
+
+The example evaluates selected workflow behavior and does not
+establish the general accuracy of the AI model.
+
+### Protected Live Workflow
+
+Live Skill Gap Analysis is disabled by default.
+
+It requires both of the following settings:
+
+```toml
+ENABLE_PUBLIC_OPENAI_ANALYSIS = "true"
+ENABLE_PUBLIC_SKILL_GAP_ANALYSIS = "true"
+```
+
+The workflow verifies authentication, checks persistent quota,
+validates both documents, requires privacy confirmation,
+and reserves one shared attempt before any OpenAI request.
+
+It performs safety screening and one constrained generation
+request without automatic generation retries.
+
+All live requests share the existing account, daily,
+and overall usage limits.
+
+No additional Supabase database or API key is required.
+
+Generated assessments and learning recommendations require
+human verification.
+
+## 12. Stored Data and Privacy
 
 The quota database stores:
 
@@ -423,7 +666,11 @@ remains subject to the provider's data-handling terms.
 Users should submit only fictional or carefully redacted
 information.
 
-## 12. Cost Controls
+The Skill Gap Analysis interface clears its stored session
+report and associated input state when the workflow becomes
+unavailable or the verified account changes.
+
+## 13. Cost Controls
 
 All public career tools share the same persistent usage allowance.
 
@@ -441,6 +688,9 @@ Monitor OpenAI usage and available credits.
 Do not assume that each newly implemented tool receives
 a separate account allowance.
 
+Adding Skill Gap Analysis does not automatically increase
+the shared usage limits.
+
 ## Emergency Stop
 
 Disable the master public AI setting:
@@ -455,6 +705,7 @@ Optionally disable the additional feature flags:
 ENABLE_PUBLIC_RESUME_OPTIMIZATION = "false"
 ENABLE_PUBLIC_COVER_LETTER_GENERATION = "false"
 ENABLE_PUBLIC_INTERVIEW_PREPARATION = "false"
+ENABLE_PUBLIC_SKILL_GAP_ANALYSIS = "false"
 ```
 
 Verify that new live submissions are unavailable while fictional
