@@ -13,7 +13,7 @@ def test_saved_example_is_valid():
     report = load_saved_resume_example()
 
     assert isinstance(report, ResumeOptimizationReport)
-    assert len(report.bullet_rewrites) == 2
+    assert len(report.bullet_rewrites) == 1
 
 
 def test_saved_example_passes_expected_checks():
@@ -27,7 +27,10 @@ def test_saved_example_passes_expected_checks():
 def test_changed_achievement_is_detected():
     report = load_saved_resume_example()
 
-    report.bullet_rewrites[1].improved = "Reduced forecast error by 25%."
+    report.bullet_rewrites[0].improved = (
+        "Reduced forecast error by 25% through "
+        "the development of forecasting models."
+    )
 
     results = evaluate_saved_resume_example(report)
 
@@ -47,8 +50,18 @@ def test_invented_evidence_is_detected():
 def test_invented_aws_skill_is_detected():
     report = load_saved_resume_example()
 
-    report.bullet_rewrites[0].improved = "Developed dashboards using AWS."
+    report.bullet_rewrites[0].improved = "Reduced forecast error by 12% using AWS."
 
     results = evaluate_saved_resume_example(report)
 
     assert not results["AWS identified as a gap, not an existing skill"]
+
+
+def test_identical_rewrite_is_detected():
+    report = load_saved_resume_example()
+
+    report.bullet_rewrites[0].improved = report.bullet_rewrites[0].original
+
+    results = evaluate_saved_resume_example(report)
+
+    assert not results["Only the expected meaningful rewrite is present"]

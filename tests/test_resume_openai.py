@@ -14,7 +14,7 @@ from job_match_agent.resume_optimization import (
     ResumeOptimizationReport,
 )
 
-SAMPLE_RESUME = "Built Python dashboards for monthly reporting."
+SAMPLE_RESUME = "Developed forecasting models that reduced " "forecast error by 12%."
 
 
 def make_config():
@@ -30,20 +30,24 @@ def make_config():
 
 def make_report():
     return ResumeOptimizationReport(
-        overall_feedback="Improve action-oriented wording.",
-        strengths=["Python dashboard experience."],
-        recommended_improvements=["Clarify the reporting audience."],
+        overall_feedback="Prioritize measurable achievements.",
+        strengths=["Quantified forecasting experience."],
+        recommended_improvements=["Clarify the forecasting methodology."],
         bullet_rewrites=[
             {
                 "original": SAMPLE_RESUME,
                 "improved": (
-                    "Developed Python dashboards " "to support monthly reporting."
+                    "Reduced forecast error by 12% through "
+                    "the development of forecasting models."
                 ),
-                "explanation": "Improves clarity.",
+                "explanation": (
+                    "Highlights the measurable result "
+                    "before describing the methodology."
+                ),
             },
         ],
         keyword_gaps=[],
-        clarification_questions=["Who used the dashboards?"],
+        clarification_questions=["Which forecasting methods were implemented?"],
     )
 
 
@@ -193,6 +197,7 @@ def test_invalid_inputs_do_not_call_openai(
     job_description,
 ):
     with patch("job_match_agent.resume_openai.AsyncOpenAI") as factory:
+
         with pytest.raises(ValueError):
             run_optimization(
                 resume=resume,
@@ -208,10 +213,34 @@ def test_invalid_inputs_do_not_call_openai(
 )
 def test_disabled_configuration_does_not_call_openai(setting):
     config = make_config()
+
     setattr(config, setting, False)
 
     with patch("job_match_agent.resume_openai.AsyncOpenAI") as factory:
+
         with pytest.raises(RuntimeError):
             run_optimization(config=config)
 
     factory.assert_not_called()
+
+
+def test_superficial_rewrite_filtered_without_retry():
+    client = make_client()
+    report = make_report()
+
+    report.bullet_rewrites[0].improved = SAMPLE_RESUME
+
+    client.responses.parse.return_value.output_parsed = report
+
+    with patch(
+        "job_match_agent.resume_openai.AsyncOpenAI",
+        return_value=client,
+    ):
+        result = run_optimization()
+
+    assert result.bullet_rewrites == []
+    assert result.strengths
+
+    client.moderations.create.assert_awaited_once()
+    client.responses.parse.assert_awaited_once()
+    client.close.assert_awaited_once()

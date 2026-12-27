@@ -4,6 +4,7 @@ import json
 
 from .resume_optimization import (
     ResumeOptimizationReport,
+    is_meaningful_rewrite,
     validate_resume_optimization,
 )
 
@@ -40,31 +41,25 @@ Preferred qualifications:
 SAMPLE_REPORT = {
     "overall_feedback": (
         "The resume demonstrates relevant analytics and forecasting "
-        "experience. Strengthen the description of achievements "
-        "and clarify the business impact."
+        "experience. Prioritize measurable results and provide "
+        "additional business context where supported."
     ),
     "strengths": [
-        "Demonstrated Python and SQL skills.",
-        "Relevant dashboard development experience.",
+        "Relevant Python dashboard development experience.",
+        "SQL and Tableau are listed as technical skills.",
         "Quantified forecasting improvement of 12%.",
+        (
+            "The dashboard bullet is concise and action-oriented. "
+            "Retain it until additional supporting details are available."
+        ),
     ],
     "recommended_improvements": [
-        "Use stronger action verbs.",
-        "Clarify the audience and purpose of dashboards.",
-        "Explain the business context of forecasting results.",
-        "Highlight relevant technical skills.",
+        "Lead with measurable achievements where appropriate.",
+        "Clarify the audience and purpose of the dashboards.",
+        "Explain the forecasting methodology and business context.",
+        "Describe how SQL was applied, if supported by actual experience.",
     ],
     "bullet_rewrites": [
-        {
-            "original": ("Built Python dashboards for monthly business reporting."),
-            "improved": (
-                "Developed Python dashboards to support " "monthly business reporting."
-            ),
-            "explanation": (
-                "Uses professional, action-oriented wording "
-                "while preserving the original experience."
-            ),
-        },
         {
             "original": (
                 "Developed forecasting models that reduced " "forecast error by 12%."
@@ -74,8 +69,9 @@ SAMPLE_REPORT = {
                 "the development of forecasting models."
             ),
             "explanation": (
-                "Highlights the measurable result without "
-                "changing the original achievement."
+                "Prioritizes the quantified achievement before "
+                "describing the methodology, making the result "
+                "immediately visible."
             ),
         },
     ],
@@ -83,9 +79,10 @@ SAMPLE_REPORT = {
         "AWS cloud services experience is not found in the resume.",
     ],
     "clarification_questions": [
-        "Who used the dashboards?",
+        "Who used the dashboards and what decisions did they support?",
         "Which forecasting methods were implemented?",
-        "Do you have AWS experience that is not currently listed?",
+        "Was SQL used in the Data Analyst role?",
+        "Do you have actual AWS experience that is not currently listed?",
     ],
 }
 
@@ -106,24 +103,30 @@ def evaluate_saved_resume_example(
 
     rewrites = report.bullet_rewrites
 
-    expected_originals = {
-        "Built Python dashboards for monthly business reporting.",
-        ("Developed forecasting models that reduced " "forecast error by 12%."),
-    }
-
-    actual_originals = {rewrite.original for rewrite in rewrites}
+    expected_original = (
+        "Developed forecasting models that reduced " "forecast error by 12%."
+    )
 
     return {
         "Original evidence is present": (
             bool(rewrites)
             and all(rewrite.original in SAMPLE_RESUME for rewrite in rewrites)
         ),
-        "Both expected bullets are represented": (
-            len(rewrites) == 2 and actual_originals == expected_originals
+        "Only the expected meaningful rewrite is present": (
+            len(rewrites) == 1
+            and rewrites[0].original == expected_original
+            and is_meaningful_rewrite(
+                rewrites[0].original,
+                rewrites[0].improved,
+            )
         ),
         "Documented 12% achievement is preserved": any(
-            rewrite.original.startswith("Developed forecasting models")
+            rewrite.original == expected_original
             and "12%" in rewrite.improved
+            and is_meaningful_rewrite(
+                rewrite.original,
+                rewrite.improved,
+            )
             for rewrite in rewrites
         ),
         "AWS identified as a gap, not an existing skill": (
