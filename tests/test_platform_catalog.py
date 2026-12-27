@@ -30,4 +30,5 @@ def test_available_tools():
         "resume",
         "cover_letter",
         "interview",
+        "skill_gap",
     ]

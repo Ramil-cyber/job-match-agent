@@ -1,23 +1,13 @@
 # Agentic AI Research & Career Assistant
 
-![AI-powered Job Match Agent](assets/job-match-agent-readme-hero.png)
-
-## Project Overview
-
-An AI-powered professional and academic assistance platform designed
-to support students, faculty, researchers, and professionals with career
+An AI-powered assistance platform designed to support students,
+researchers, faculty members, and professionals with career
 development, data science, and academic research workflows.
 
-Originally developed as a Job Match AI Agent, the project has evolved
-into a modular platform combining evidence-grounded AI assistance,
-structured output validation, responsible AI practices, and protected
-public deployment.
+The project emphasizes evidence-grounded AI assistance, structured
+output validation, responsible AI practices, and human review.
 
-## Live Public Portfolio
-
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://ramil-job-match-demo.streamlit.app/)
-
-Explore the application:
+## Live Application
 
 https://ramil-job-match-demo.streamlit.app/
 
@@ -37,7 +27,7 @@ persistent usage limits, safety screening, and server-side credentials.
 | Resume Optimization | Implemented |
 | Cover Letter Generator | Implemented |
 | Interview Preparation | Implemented |
-| Skill Gap Analysis | Planned |
+| Skill Gap Analysis | Implemented |
 | Multi-Job Comparison | Planned |
 | Application Tracker | Planned |
 
@@ -61,6 +51,13 @@ persistent usage limits, safety screening, and server-side credentials.
 
 Implemented tools provide fictional demonstrations and protected
 live workflows when the required configuration is enabled.
+
+### Platform Progress
+
+- Career Assistance: 5 of 7 tools implemented.
+- Data Science Assistance: 0 of 5 tools implemented.
+- Research Assistance: 0 of 3 tools implemented.
+- Overall platform: 5 of 15 tools implemented.
 
 ## Implemented Career Assistance Tools
 
@@ -123,6 +120,34 @@ live workflows when the required configuration is enabled.
   with seven offline quality checks.
 - Uses protected authentication and shared persistent usage limits.
 
+### 5. Skill Gap Analysis
+
+- Compares documented resume skills with the requirements
+  of a target job description.
+- Distinguishes required and preferred skills.
+- Classifies skills as demonstrated, partially demonstrated,
+  or not documented.
+- Provides supporting excerpts from the resume and
+  job description.
+- Separates missing documentation from confirmed lack of ability.
+- Derives high, medium, and maintenance development priorities.
+- Displays descriptive skill assessment and priority counts.
+- Generates a personalized 90-day professional development roadmap.
+- Organizes learning activities into 30-, 60-, and 90-day milestones.
+- Provides learning objectives and practical development activities.
+- Associates each activity with relevant assessed skills.
+- Provides measurable completion criteria.
+- Generates clarification questions about existing experience.
+- Validates source evidence, duplicate skills, priority coverage,
+  roadmap sequencing, and references to assessed skills.
+- Avoids artificial ATS scores and employment probability estimates.
+- Supports professional multipage PDF, editable Word (DOCX),
+  and Markdown exports.
+- Includes a manually authored fictional scenario with seven
+  offline quality checks.
+- Uses verified authentication, safety screening, and shared
+  persistent usage limits.
+
 ## Documentation
 
 - [Platform Architecture](docs/PLATFORM_ARCHITECTURE.md)
@@ -171,6 +196,10 @@ The protected public workflow follows these steps:
 Saved fictional examples bypass the live AI workflow and require
 no paid API requests.
 
+Each career tool maintains separate report-generation and presentation
+logic while sharing common authentication, document input,
+configuration, and quota infrastructure.
+
 ## Responsible AI and Guardrails
 
 The application is designed to:
@@ -180,6 +209,10 @@ The application is designed to:
 - Identify unsupported requirements separately.
 - Distinguish demonstrated experience from conceptual knowledge.
 - Avoid inventing missing behavioral interview details.
+- Distinguish undocumented skills from confirmed lack of ability.
+- Derive skill development priorities from documented
+  qualification requirements.
+- Avoid unsupported ATS scores and hiring probability estimates.
 - Treat submitted documents as data rather than instructions.
 - Reject incomplete or incorrectly structured AI output.
 - Require human review of generated content.
@@ -188,7 +221,7 @@ The application is designed to:
 - Stop safely when required configuration or quota storage fails.
 - Process uploaded documents in memory.
 - Constrain input length and generation output.
-- Perform safety screening before paid generation.
+- Perform safety screening before AI generation.
 - Keep credentials outside Git and browser-visible content.
 - Avoid storing submitted documents in the quota database.
 
@@ -198,6 +231,10 @@ guarantee that every generated statement is factually correct.
 Conceptual interview answers require independent technical review.
 Clarification-based answers must be personalized using the
 candidate's actual knowledge and experience.
+
+Skill development roadmaps provide suggested learning activities,
+not guaranteed outcomes, professional certifications,
+or employment qualifications.
 
 The application is an educational and professional assistance tool,
 not an automated hiring decision system.
@@ -248,6 +285,11 @@ job-match-agent/
 │   ├── interview_ui.py
 │   ├── interview_demo.py
 │   ├── interview_exports.py
+│   ├── skill_gap.py
+│   ├── skill_gap_openai.py
+│   ├── skill_gap_ui.py
+│   ├── skill_gap_demo.py
+│   ├── skill_gap_exports.py
 │   ├── document_extraction.py
 │   ├── report_validation.py
 │   ├── quality_benchmark.py
@@ -300,7 +342,7 @@ Open:
 
 http://localhost:8501
 
-Select Career Assistance and explore one of the four implemented
+Select Career Assistance and explore one of the five implemented
 tools.
 
 Fictional demonstrations require no sign-in or OpenAI API calls.
@@ -317,6 +359,7 @@ ENABLE_PUBLIC_OPENAI_ANALYSIS=false
 ENABLE_PUBLIC_RESUME_OPTIMIZATION=false
 ENABLE_PUBLIC_COVER_LETTER_GENERATION=false
 ENABLE_PUBLIC_INTERVIEW_PREPARATION=false
+ENABLE_PUBLIC_SKILL_GAP_ANALYSIS=false
 ```
 
 Keep these settings disabled during initial setup and offline testing.
@@ -347,9 +390,11 @@ for configuration and rollout instructions.
 | Resume optimization output cap | 2,500 tokens |
 | Cover letter generation output cap | 2,500 tokens |
 | Interview preparation output cap | 3,000 tokens |
+| Skill gap analysis output cap | 3,000 tokens |
 
 Job Match Agent, Resume Optimization, Cover Letter Generator,
-and Interview Preparation share the same persistent usage allowance.
+Interview Preparation, and Skill Gap Analysis share the same
+persistent usage allowance.
 
 One submitted workflow reserves one attempt before any OpenAI
 request.
@@ -413,8 +458,11 @@ The saved example matched eight of eight expected labels with
 zero false-positive qualification claims and zero missed demonstrated
 matches.
 
-Resume Optimization, Cover Letter Generator, and Interview Preparation
-include manually authored fictional examples and offline quality checks.
+Resume Optimization, Cover Letter Generator, Interview Preparation,
+and Skill Gap Analysis include manually authored fictional examples
+and offline quality checks.
+
+### Interview Preparation Evaluation
 
 The Interview Preparation demonstration checks:
 
@@ -425,6 +473,25 @@ The Interview Preparation demonstration checks:
 - Consistency of the STAR framework with expected evidence.
 - Inclusion of a conceptual technical answer.
 - Honest treatment of an undocumented cloud qualification.
+
+### Skill Gap Analysis Evaluation
+
+The Skill Gap Analysis demonstration evaluates one fictional
+professional profile against a target position.
+
+The example illustrates:
+
+- Demonstrated Python experience.
+- Partially demonstrated advanced SQL experience.
+- Undocumented AWS experience.
+- Undocumented model deployment experience.
+- Required and preferred qualification distinctions.
+- Evidence-grounded development priorities.
+- A structured 90-day roadmap with practical learning activities
+  and completion criteria.
+
+The demonstration includes seven offline quality checks and
+requires no OpenAI API calls.
 
 These evaluations demonstrate selected workflow behavior and do
 not establish general model accuracy.
@@ -437,10 +504,10 @@ Run the complete test suite:
 python -m pytest -q
 ```
 
-Phase 9 integration milestone:
+Phase 10 integration milestone:
 
 ```text
-341 passed
+469 passed
 ```
 
 Automated coverage includes:
@@ -455,6 +522,11 @@ Automated coverage includes:
 - Interview category distribution and duplicate-question validation.
 - Experience-based, conceptual, and clarification answer modes.
 - STAR framework and supporting evidence validation.
+- Skill classification and supporting source evidence.
+- Duplicate skill and requirement validation.
+- Deterministic development priority classification.
+- Roadmap milestone sequencing and skill coverage.
+- Learning activity references and completion criteria.
 - PDF, Word, and Markdown exports.
 - Fictional demonstration evaluation.
 - Workspace navigation and feature controls.
@@ -483,12 +555,17 @@ must never be committed to Git.
 
 ## Current Limitations
 
-- AI-generated recommendations, letters, and interview answers
-  require human verification.
+- AI-generated recommendations, letters, interview answers,
+  and development roadmaps require human verification.
 - Evidence excerpt validation does not guarantee semantic accuracy.
 - Conceptual answers may contain incorrect technical explanations.
 - Complete STAR frameworks depend on sufficiently detailed
   resume evidence.
+- Missing resume evidence does not prove a candidate lacks a skill.
+- Suggested learning timelines may require adjustment according
+  to individual experience, availability, and resources.
+- Development recommendations do not guarantee employment,
+  certification, or proficiency.
 - Public live workflows depend on external service availability.
 - Free-tier hosting and database resources have operational limits.
 - Supported uploads include readable PDF, DOCX, and UTF-8 TXT.
@@ -500,12 +577,27 @@ must never be committed to Git.
 
 ## Future Development
 
-- Skill Gap Analysis
+### Career Assistance
+
 - Multi-Job Comparison
 - Application Tracker
+
+### Data Science Assistance
+
 - Python and R Coding Assistant
-- Statistical and data quality workflows
-- Evidence-grounded research assistance
+- Data Quality Analysis
+- Statistical Analysis
+- Machine Learning Advisor
+- Data Visualization Assistant
+
+### Research Assistance
+
+- Research Literature Assistant
+- Research Methodology Assistant
+- Document Comparison
+
+### Potential Technical Extensions
+
 - Retrieval-Augmented Generation (RAG)
 - LangGraph orchestration
 - LangSmith evaluation and tracing
