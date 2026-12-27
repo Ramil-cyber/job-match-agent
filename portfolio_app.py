@@ -5,6 +5,8 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 from job_match_agent.resume_ui import render_resume_optimization
+from job_match_agent.cover_letter_ui import render_cover_letter_generator
+
 
 from job_match_agent.pdf_utils import create_job_match_pdf
 from job_match_agent.platform_ui import (
@@ -499,6 +501,26 @@ if career_tool == "resume":
 
     render_footer()
     st.stop()
+
+
+if career_tool == "cover_letter":
+    cover_letter_live_enabled = (
+        os.getenv(
+            "ENABLE_PUBLIC_COVER_LETTER_GENERATION",
+            "false",
+        )
+        .strip()
+        .lower()
+        == "true"
+    )
+
+    render_cover_letter_generator(
+        public_analysis_config if cover_letter_live_enabled else None
+    )
+
+    render_footer()
+    st.stop()
+
 
 if career_tool != "job_match":
     st.info("This career assistance tool is currently under development.")

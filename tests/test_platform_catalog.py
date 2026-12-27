@@ -12,7 +12,11 @@ def test_platform_modules():
 
 
 def test_unique_tool_keys():
-    keys = [tool.key for module in PLATFORM_MODULES for tool in module.tools]
+    keys = [
+        tool.key
+        for module in PLATFORM_MODULES
+        for tool in module.tools
+    ]
 
     assert len(keys) == len(set(keys))
 
@@ -25,4 +29,8 @@ def test_available_tools():
         if tool.available
     ]
 
-    assert available_tools == ["job_match", "resume"]
+    assert available_tools == [
+        "job_match",
+        "resume",
+        "cover_letter",
+    ]

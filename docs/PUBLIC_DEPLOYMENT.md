@@ -1,185 +1,329 @@
-# Limited Public OpenAI Deployment
+# Protected Public AI Deployment
 
-This guide configures live OpenAI analysis in `portfolio_app.py` without making
-the separate `web_app.py` deployment public.
+This guide describes the protected live workflows in
+`portfolio_app.py`.
+
+The separate `web_app.py` deployment remains private.
+
+## Supported Public Tools
+
+- Job Match Agent
+- Resume Optimization
+- Cover Letter Generator
+
+Each tool provides a fictional demonstration that does not require
+sign-in or OpenAI API calls.
+
+## Feature Controls
+
+The following settings control live public functionality.
+
+```toml
+ENABLE_PUBLIC_OPENAI_ANALYSIS = "false"
+ENABLE_PUBLIC_RESUME_OPTIMIZATION = "false"
+ENABLE_PUBLIC_COVER_LETTER_GENERATION = "false"
+```
+
+| Setting | Purpose |
+|---|---|
+| ENABLE_PUBLIC_OPENAI_ANALYSIS | Master public AI switch and Job Match live analysis |
+| ENABLE_PUBLIC_RESUME_OPTIMIZATION | Additional resume optimization switch |
+| ENABLE_PUBLIC_COVER_LETTER_GENERATION | Additional cover letter generation switch |
+
+The master public AI switch must be enabled before either
+additional tool can run live.
+
+All live workflows require valid authentication, quota storage,
+and server-side credentials.
 
 ## Safety Model
 
-The public live feature is disabled unless all of the following are true:
+Before making an OpenAI request, the application must:
 
-1. `ENABLE_PUBLIC_OPENAI_ANALYSIS=true` is set only in server-side secrets.
-2. Google OpenID Connect is fully configured.
-3. The signed-in Google identity includes a verified email claim.
-4. The dedicated Supabase quota service is reachable.
-5. A quota attempt is reserved atomically before any OpenAI request.
-6. The OpenAI key is available only to the server.
+1. Confirm that the requested live feature is enabled.
+2. Validate required configuration.
+3. Verify the signed-in Google identity.
+4. Check persistent usage limits.
+5. Validate submitted documents and privacy confirmation.
+6. Reserve one shared quota attempt atomically.
 
-If configuration, authentication, or quota storage fails, the app does not call
-OpenAI. The saved fictional report remains available without sign-in.
+OpenAI safety screening is performed before generation.
+
+If authentication, configuration, or quota storage fails,
+the application must not initiate the AI workflow.
 
 ## Default Limits
 
 | Limit | Default |
 |---|---:|
 | Attempts per verified account | 3 total |
-| Shared attempts | 10 per UTC day |
-| Public demonstration allowance | 100 total |
+| Shared daily attempts | 10 per UTC day |
+| Overall public allowance | 100 total |
 | Resume length | 10,000 characters |
 | Job-description length | 10,000 characters |
 | Uploaded file size | 5 MB per document |
-| Generation output | 3,000 tokens |
-| Agent turns | 1 |
+| General generation output | 3,000 tokens |
+| Resume optimization output | At most 2,500 tokens |
+| Cover letter generation output | At most 2,500 tokens |
+| Job Match agent turns | 1 |
 
-Attempts are reserved before an API request and remain counted when later
-processing fails. This prevents repeated provider or validation failures from
-bypassing the financial limits.
+All implemented public career tools share these persistent account,
+daily, and overall usage limits.
 
-An existing deployment may still contain the earlier explicit values of `8000`
-for `PUBLIC_MAX_RESUME_CHARACTERS` and `PUBLIC_MAX_JOB_CHARACTERS`. Update both
-Streamlit secrets to `10000`; the new code default does not override a value
-already saved in Community Cloud.
+Reserved attempts remain counted if later processing fails.
 
-## 1. Prepare the Dedicated Quota Database
+## 1. Prepare the Quota Database
 
-Create a dedicated Supabase project containing no unrelated or private data.
-In its SQL editor, run the complete contents of:
+Create a dedicated Supabase project containing no unrelated
+or private data.
+
+Run the contents of:
 
 ```text
 database/quota_schema.sql
 ```
 
-The script:
+in the Supabase SQL editor.
 
-- Creates separate per-account, daily, and overall counters
-- Enables Row Level Security on every table
-- Removes access for public and signed-in database roles
-- Exposes only two server-authorized functions
-- Uses row locks so concurrent submissions cannot exceed a limit
+The schema provides:
 
-From the Supabase dashboard, privately record:
+- Pseudonymous account counters.
+- Shared daily counters.
+- Overall attempt counters.
+- Restricted database access.
+- Atomic quota reservations using database locks.
 
-- The project URL, which ends in `.supabase.co`
-- A current server-only secret key beginning with `sb_secret_`
+For an existing healthy deployment, the same quota database can
+be reused for the additional career tools.
 
-Do not use a publishable key, do not place the secret key in the repository, and
-do not paste it into chat, email, logs, or screenshots.
+Do not reset existing usage counters when introducing a new tool.
 
-## 2. Configure Google Sign-In
+Privately record the project URL and server-only secret key.
 
-Create a Google OAuth client for a web application. Add these exact authorized
-redirect URIs:
+Never commit or publicly share the database secret.
+
+If the Supabase project is unavailable or paused, restore its
+availability and verify its health before enabling live workflows.
+
+## 2. Configure Google Authentication
+
+Configure a Google OAuth client with the appropriate redirect URIs.
+
+For the default local development port:
 
 ```text
 http://localhost:8501/oauth2callback
+```
+
+For the public deployment:
+
+```text
 https://ramil-job-match-demo.streamlit.app/oauth2callback
 ```
 
-During setup, keep the Google OAuth application in testing mode and add only the
-owner's Google account as a test user. Record the client ID and client secret
-privately.
+Use the owner's Google test account during initial testing.
 
-The app requests only the standard `openid profile email` identity scope. It
-does not request access to Google Drive, Gmail, or other Google account data.
+The application requests standard identity information and does
+not require access to Google Drive or Gmail.
 
-## 3. Generate Independent Random Secrets
+## 3. Generate Independent Secrets
 
-Run this command twice and save the two outputs privately:
+For new installations, generate two independent random values:
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Use one output for `cookie_secret` and the other for `USER_HASH_SALT`. Never
-reuse the OpenAI, Google, or Supabase credential for either value.
+Run this command separately for each value.
 
-## 4. Prepare Local Secrets
+Use one for the authentication cookie secret and the other for
+the pseudonymous user hashing salt.
 
-Copy the safe template:
+Existing deployments should retain their configured hashing salt
+unless a deliberate security migration is necessary.
+
+Changing the hashing salt changes the derived account identifiers
+and may prevent existing per-account counters from being recognized.
+
+## 4. Prepare Local Configuration
+
+For a new local installation only:
 
 ```bash
 cp .streamlit/secrets.example.toml .streamlit/secrets.toml
 ```
 
-Fill the ignored `secrets.toml` file with the real values. For local testing,
-set:
+Fill the ignored secrets file privately.
 
-```text
-redirect_uri = "http://localhost:8501/oauth2callback"
-ENABLE_PUBLIC_OPENAI_ANALYSIS = "false"
-```
+Do not overwrite an existing working configuration.
 
-Confirm that Git ignores it:
+Use the local authentication redirect URI when testing locally.
+
+Confirm that Git ignores the real credentials file:
 
 ```bash
 git check-ignore -v .streamlit/secrets.toml
 ```
 
-Never display or commit the completed file.
+Keep live feature flags disabled during offline testing.
 
-## 5. Safe Cloud Rollout
+## 5. Verify the Application Locally
 
-Use this order:
+Run:
 
-1. Deploy the code while `ENABLE_PUBLIC_OPENAI_ANALYSIS` remains `false`.
-2. Confirm that the existing three saved-example tabs still work publicly.
-3. Add all real values to the public app's Streamlit Community Cloud secrets,
-   still with the feature set to `false`.
-4. Confirm that the separate OpenAI app remains private.
-5. Change only `ENABLE_PUBLIC_OPENAI_ANALYSIS` to `true`.
-6. Sign in with the owner's Google test account.
-7. Submit empty fields first and verify that validation rejects them without
-   consuming an attempt or calling OpenAI.
-8. Upload one fictional PDF, DOCX, or UTF-8 TXT file and confirm that editable
-   extracted text appears without consuming an attempt.
-9. Run one fictional end-to-end analysis. This makes one paid generation call.
-10. Verify that the account allowance changes from `3/3` to `2/3`.
-11. Verify PDF and Markdown downloads and then inspect OpenAI and Supabase usage.
-12. Confirm that the automated limit-denial tests pass before publishing the
-    Google OAuth application.
+```bash
+python -m pytest -q
+```
 
-Only after these checks pass should Google sign-in be opened beyond the owner's
-test account.
+Start the portfolio:
 
-### Visual and accessibility smoke check
+```bash
+python -m streamlit run portfolio_app.py
+```
 
-After each Streamlit deployment, also verify that:
+Verify the following:
 
-- The hero, status notice, tabs, and report content remain readable on desktop
-  and at a narrow browser width.
-- Resume and job-description panels appear side by side when space permits and
-  stack without clipping on smaller screens.
-- Long report tables and tab labels can scroll horizontally when necessary.
-- Keyboard focus is visible on tabs, input choices, uploads, confirmation,
-  analysis, and download controls.
-- The saved example remains usable when live analysis is disabled.
+- All three main workspaces are accessible.
+- All three implemented career tools can be selected.
+- Fictional examples display without authentication.
+- Offline quality evaluations display.
+- Report downloads function correctly.
+- Disabled features do not display live submission forms.
+- Missing authentication or unavailable quota storage prevents
+  live AI requests.
 
-The version-controlled `.streamlit/config.toml` contains visual theme values
-only. Real deployment credentials continue to belong exclusively in Streamlit
-Community Cloud secrets.
+These checks do not require paid API calls.
 
-## Stored Data
+## 6. Deploy the Updated Application
+
+Merge the verified development branch into the deployment branch.
+
+Allow Streamlit Community Cloud to deploy the updated code.
+
+Keep existing working credentials and live feature settings.
+
+New features should remain disabled until their safeguards
+have been reviewed.
+
+Verify the public fictional examples and downloads before
+enabling additional live functionality.
+
+## 7. Enable Individual Live Features
+
+After configuration and safeguards have been verified, enable
+only the workflows intended for public use.
+
+Example configuration enabling all three implemented tools:
+
+```toml
+ENABLE_PUBLIC_OPENAI_ANALYSIS = "true"
+ENABLE_PUBLIC_RESUME_OPTIMIZATION = "true"
+ENABLE_PUBLIC_COVER_LETTER_GENERATION = "true"
+```
+
+These settings belong in server-side Streamlit secrets.
+
+Feature flags must be placed at the TOML root level, not inside
+the `[auth]` section.
+
+Enabling a feature does not itself initiate AI generation.
+
+A valid submitted workflow may consume OpenAI credits.
+
+## 8. Optional Live Acceptance Testing
+
+When the owner authorizes API usage:
+
+1. Sign in using the verified test account.
+2. Confirm the available shared quota.
+3. Submit empty inputs and verify that no attempt is consumed.
+4. Verify document extraction without generation.
+5. Submit one fictional live request.
+6. Confirm the expected decrement in shared account allowance.
+7. Review the generated result and supporting evidence.
+8. Verify the downloadable documents.
+9. Inspect Supabase counters and OpenAI usage.
+
+A successful offline demonstration does not establish that the
+live provider workflow has been tested end to end.
+
+Avoid unnecessary paid requests.
+
+## 9. Cover Letter Exports
+
+The Cover Letter Generator provides:
+
+- A preview of the generated letter.
+- Supporting resume excerpts.
+- Separate review notes.
+- PDF download.
+- Word (DOCX) download.
+- Markdown download.
+
+The downloaded letter excludes internal review notes and
+supporting evidence.
+
+An optional applicant-name field is applied locally and does not
+initiate a new AI request.
+
+The PDF exporter targets a single page. Word pagination may vary,
+and some characters may require a different export format.
+
+Users must review the letter before submitting it.
+
+## 10. Stored Data and Privacy
 
 The quota database stores:
 
-- A salted HMAC-SHA256 value derived from the Google issuer and subject
-- Per-account attempt count
-- Shared daily attempt count
-- Overall public attempt count
-- Counter update timestamps
+- Salted pseudonymous account identifiers.
+- Per-account attempt counts.
+- Shared daily attempt counts.
+- Overall attempt counts.
+- Counter timestamps.
 
-It does not store Google email addresses, names, resumes, job descriptions, or
-generated reports. Uploaded files are processed in memory, and only their
-editable extracted text remains in the active Streamlit session. Submitted text
-is still sent to OpenAI and is subject to OpenAI's API data-handling terms.
+The application does not store resumes, job descriptions,
+generated public reports, or Google email addresses in the
+quota database.
+
+Uploaded documents are processed in memory.
+
+Submitted text is sent to OpenAI during live processing and
+remains subject to the provider's data-handling terms.
+
+## 11. Cost Controls
+
+All public career tools share the same persistent usage allowance.
+
+Every accepted submission reserves an attempt before any OpenAI
+request.
+
+Fictional demonstrations and local document downloads do not
+consume an AI attempt.
+
+Application quotas limit the number of permitted workflows,
+but they do not guarantee an exact monetary spending ceiling.
+
+Monitor OpenAI usage and available credits.
 
 ## Emergency Stop
 
-To stop new public OpenAI requests immediately, change this public-app secret:
+Disable the master public AI setting:
 
-```text
-ENABLE_PUBLIC_OPENAI_ANALYSIS=false
+```toml
+ENABLE_PUBLIC_OPENAI_ANALYSIS = "false"
 ```
 
-Then verify that the live tab disappears while the fictional saved example
-remains available. If a credential may have been exposed, revoke and replace
-that specific credential after disabling the feature.
+Optionally disable the additional feature flags:
+
+```toml
+ENABLE_PUBLIC_RESUME_OPTIMIZATION = "false"
+ENABLE_PUBLIC_COVER_LETTER_GENERATION = "false"
+```
+
+Verify that new live submissions are unavailable while fictional
+examples remain accessible.
+
+Previously initiated requests may still complete.
+
+If a credential has been exposed, disable affected workflows
+and revoke and replace the exposed credential.
