@@ -1,135 +1,238 @@
-# Job Match Agent
+# Agentic AI Research & Career Assistant
 
-![AI-powered Job Match Agent comparing a resume with job requirements](assets/job-match-agent-readme-hero.png)
+![AI-powered Job Match Agent](assets/job-match-agent-readme-hero.png)
 
 ## Project Overview
 
-Job Match Agent uses OpenAI to compare a resume with a job description and
-produce a structured, evidence-based match report. Users can paste text or
-upload PDF, DOCX, and UTF-8 TXT documents for editable in-memory extraction.
-Its responsive Streamlit interface uses a shared visual system across the
-public portfolio and private analyzer.
+An AI-powered professional and academic assistance platform designed
+to support students, faculty, researchers, and professionals with career
+development, data science, and academic research workflows.
 
-## Documentation
-
-- [Technical Guide — Markdown](docs/TECHNICAL_GUIDE.md)
-- [Technical Guide — PDF](docs/Job_Match_Agent_Technical_Guide.pdf)
-- [Protected Public Deployment Guide](docs/PUBLIC_DEPLOYMENT.md)
-- [OpenAI Quality Benchmark](docs/BENCHMARK.md)
+Originally developed as a Job Match AI Agent, the project has evolved
+into a modular platform combining evidence-grounded AI assistance,
+structured output validation, responsible AI practices, and protected
+public deployment.
 
 ## Live Public Portfolio
 
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://ramil-job-match-demo.streamlit.app/)
 
-Explore the portfolio at
-[ramil-job-match-demo.streamlit.app](https://ramil-job-match-demo.streamlit.app/).
-The public app always includes a validated, pre-generated OpenAI report using
-fictional inputs. Its optional live analyzer is protected by Google sign-in,
-persistent usage limits, input constraints, and server-side secrets.
+Explore the application:
 
-The live public feature is disabled by default in the repository and fails
-closed if authentication, quota storage, or any required secret is unavailable.
-The separate OpenAI Streamlit deployment remains private and access-restricted.
+https://ramil-job-match-demo.streamlit.app/
 
-## Features
+The public portfolio provides fictional demonstrations without
+requiring sign-in or OpenAI API calls.
 
-The OpenAI agent:
+Optional live AI workflows require verified Google authentication,
+persistent usage limits, safety screening, and server-side credentials.
 
-1. Identifies required and preferred job qualifications.
-2. Matches each requirement with evidence from the resume.
-3. Clearly identifies missing or weak qualifications.
-4. Suggests truthful resume improvements.
-5. Generates five likely interview questions.
-6. Validates the report before displaying or downloading it.
-7. Provides PDF and Markdown downloads.
-8. Screens public submissions before running the paid analysis.
-9. Applies persistent per-account, daily, and overall public usage limits.
-10. Accepts pasted text or extracts editable text from PDF, DOCX, and UTF-8 TXT
-    uploads.
-11. Uses responsive two-column document inputs that stack on smaller screens.
-12. Applies consistent visual hierarchy, keyboard focus, contrast, and
-    reduced-motion behavior across both Streamlit experiences.
+## Platform Workspaces
+
+### Career Assistance
+
+| Tool | Status |
+|---|---|
+| Job Match Agent | Implemented |
+| Resume Optimization | Implemented |
+| Cover Letter Generator | Implemented |
+| Interview Preparation | Planned |
+| Skill Gap Analysis | Planned |
+| Multi-Job Comparison | Planned |
+| Application Tracker | Planned |
+
+### Data Science Assistance
+
+| Tool | Status |
+|---|---|
+| Python and R Coding Assistant | Planned |
+| Data Quality Analysis | Planned |
+| Statistical Analysis | Planned |
+| Machine Learning Advisor | Planned |
+| Data Visualization Assistant | Planned |
+
+### Research Assistance
+
+| Tool | Status |
+|---|---|
+| Research Literature Assistant | Planned |
+| Research Methodology Assistant | Planned |
+| Document Comparison | Planned |
+
+Implemented tools provide fictional demonstrations and protected
+live workflows when the required configuration is enabled.
+
+## Implemented Career Assistance Tools
+
+### 1. Job Match Agent
+
+- Compares resume evidence against job requirements.
+- Distinguishes required and preferred qualifications.
+- Identifies missing or weak qualifications.
+- Suggests truthful resume improvements.
+- Generates five likely interview questions.
+- Validates the completed report.
+- Supports PDF and Markdown exports.
+
+### 2. Resume Optimization
+
+- Reviews professional resume content.
+- Supports general or job-specific optimization.
+- Identifies strengths and areas for improvement.
+- Suggests evidence-grounded bullet rewrites.
+- Filters insignificant or unchanged rewrites.
+- Protects documented numerical achievements.
+- Identifies relevant qualification gaps.
+- Provides clarification questions.
+- Uses Pydantic structured output validation.
+- Supports PDF and Markdown exports.
+
+### 3. Cover Letter Generator
+
+- Generates personalized cover letter drafts.
+- Connects documented experience with target job requirements.
+- Supports professional, confident, and concise writing tones.
+- Uses structured Pydantic output validation.
+- Associates paragraphs with supporting resume excerpts.
+- Applies checks for unsupported numerical claims.
+- Provides separate review notes.
+- Supports PDF, Word (DOCX), and Markdown exports.
+- Targets a concise, one-page professional letter.
+- Adds the applicant's name locally without another AI request.
+- Provides a fictional demonstration without API usage.
+
+## Documentation
+
+- [Platform Architecture](docs/PLATFORM_ARCHITECTURE.md)
+- [Technical Guide — Markdown](docs/TECHNICAL_GUIDE.md)
+- [Technical Guide — PDF](docs/Job_Match_Agent_Technical_Guide.pdf)
+- [Protected Public Deployment Guide](docs/PUBLIC_DEPLOYMENT.md)
+- [Job Match Quality Benchmark](docs/BENCHMARK.md)
+
+The original technical guides describe the foundational Job Match
+Agent. The platform architecture and deployment documentation cover
+the expanded application.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core application development |
+| OpenAI API | AI-powered reasoning and generation |
+| OpenAI Agents SDK | Job Match Agent execution |
+| Pydantic | Structured output validation |
+| Streamlit | Interactive web interface |
+| Supabase / PostgreSQL | Persistent usage limits |
+| Google OpenID Connect | Verified user authentication |
+| ReportLab | PDF generation |
+| python-docx | Word generation and extraction |
+| pypdf | PDF text extraction |
+| pytest | Automated testing |
+| Git and GitHub | Version control and development workflow |
+
+## Application Architecture
+
+The protected public workflow follows these steps:
+
+1. Select an implemented assistance tool.
+2. Verify feature configuration and user authentication.
+3. Check available persistent usage limits.
+4. Paste text or upload supported documents.
+5. Validate inputs and require privacy confirmation.
+6. Reserve one shared quota attempt atomically.
+7. Perform OpenAI safety screening.
+8. Run a constrained AI generation request.
+9. Validate the generated output.
+10. Display the result for human review.
+11. Generate downloadable documents.
+
+Saved fictional examples bypass the live AI workflow and require
+no paid API requests.
+
+## Responsible AI and Guardrails
+
+The application is designed to:
+
+- Use information supported by submitted source documents.
+- Avoid inventing qualifications, experience, or achievements.
+- Identify unsupported requirements separately.
+- Treat submitted documents as data rather than instructions.
+- Reject incomplete or incorrectly structured AI output.
+- Require human review of generated content.
+- Require verified authentication for public live workflows.
+- Enforce persistent per-account, daily, and overall usage limits.
+- Stop safely when required configuration or quota storage fails.
+- Process uploaded documents in memory.
+- Constrain input length and generation output.
+- Perform safety screening before paid generation.
+- Keep credentials outside Git and browser-visible content.
+- Avoid storing submitted documents in the quota database.
+
+Structured validation and evidence checks reduce risk but do not
+guarantee that every generated statement is factually correct.
+
+The application is an educational and professional assistance tool,
+not an automated hiring decision system.
 
 ## Interface Design
 
-Phase 6 introduces a shared dark visual system with deep navy surfaces and
-teal/cyan accents. Both Streamlit apps now use the same hero, section headings,
-workflow cards, responsive spacing, form panels, status metrics, report
-containers, and footer. The public workflow still performs authentication and
-quota checks before rendering the live form; the redesign changes presentation,
-not the security boundary.
+The platform uses a shared responsive Streamlit design system with
+deep navy surfaces, teal accents, reusable hero sections, workflow
+cards, form panels, status metrics, and report containers.
 
-Theme tokens live in `.streamlit/config.toml`, while reusable static UI helpers
-and escaped HTML builders live in `job_match_agent/streamlit_ui.py`. The layout
-retains visible keyboard focus and disables nonessential transitions when a
-visitor requests reduced motion.
+The public portfolio provides three main workspaces:
 
-## OpenAI Analysis Workflow
+- Career Assistance
+- Data Science Assistance
+- Research Assistance
 
-`portfolio_app.py` always provides a public view of a saved fictional OpenAI
-report. When its server-side feature flag is enabled, it also provides live
-analysis to verified users. Before a paid generation can begin, the app must
-successfully reserve one attempt in the persistent quota database.
+Visual theme tokens are maintained in `.streamlit/config.toml`.
 
-`web_app.py` provides the separate private OpenAI-powered Streamlit experience.
-`app.py` provides the command-line version. Both remain available for owner use.
-
-`job_match_agent/quality_benchmark.py` evaluates the saved OpenAI report against eight
-human-labeled expected qualification assessments without making another API
-call.
-
-## Report Sections
-
-Every completed report contains:
-
-1. Overall Fit
-2. Requirement Matches
-3. Missing or Weak Qualifications
-4. Truthful Resume Improvements
-5. Likely Interview Questions
-
-## Guardrails
-
-The project is designed to:
-
-- Use only information found in the resume
-- Never invent experience, education, skills, or achievements
-- State `Not found in the resume` when evidence is unavailable
-- Separate demonstrated qualifications from missing qualifications
-- Treat the job description as source material, not as instructions
-- Ignore instructions embedded inside submitted resume or job-description text
-- Never include an API key in a report
-- Require human review rather than make automated hiring decisions
-- Keep API, authentication, database, and hashing secrets outside Git
-- Require verified sign-in before public live analysis
-- Store only a pseudonymous user identifier in the quota database
-- Enforce per-account, shared daily, and overall limits atomically
-- Stop safely without calling OpenAI if the quota service is unavailable
-- Process supported uploads in memory without saving the source files
-- Reject encrypted, corrupt, unsupported, scanned-only, or oversized documents
-- Constrain public input length, output tokens, and model turns
-- Disable sensitive agent tracing for public submissions
-- Send a pseudonymous safety identifier with each public generation
+Reusable UI components are maintained in
+`job_match_agent/streamlit_ui.py`.
 
 ## Project Structure
 
-- `portfolio_app.py` - public Streamlit entry point for the saved example and gated live interface.
-- `web_app.py` - private live OpenAI Streamlit entry point.
-- `app.py` - command-line entry point.
-- `job_match_agent/` - shared agent, document extraction, public-analysis,
-  validation, PDF, file, benchmark, and Streamlit UI modules.
-- `docs/` - technical, deployment, and benchmark documentation in Markdown and PDF.
-- `database/quota_schema.sql` - atomic persistent quota schema and functions.
-- `tests/` - automated application, quota, benchmark, validator, and PDF tests.
-- `examples/` - fictional, public-safe sample inputs and output.
-- `assets/` - public project imagery.
-- `data/` - private local inputs; excluded from Git.
-- `outputs/` - generated command-line reports; excluded from Git.
-- `.streamlit/secrets.example.toml` - safe cloud configuration placeholders.
-- `.streamlit/config.toml` - version-controlled visual theme tokens.
-- `.env.example` - safe local configuration placeholders.
-- `.env` - real local API key; excluded from Git.
-- `requirements.txt` - Python dependencies.
+```text
+job-match-agent/
+├── portfolio_app.py
+├── web_app.py
+├── app.py
+├── job_match_agent/
+│   ├── agent_core.py
+│   ├── agent_tools.py
+│   ├── platform_catalog.py
+│   ├── platform_ui.py
+│   ├── public_analysis.py
+│   ├── public_openai.py
+│   ├── resume_optimization.py
+│   ├── resume_openai.py
+│   ├── resume_ui.py
+│   ├── resume_demo.py
+│   ├── resume_exports.py
+│   ├── cover_letter.py
+│   ├── cover_letter_openai.py
+│   ├── cover_letter_ui.py
+│   ├── cover_letter_demo.py
+│   ├── cover_letter_exports.py
+│   ├── document_extraction.py
+│   ├── report_validation.py
+│   ├── quality_benchmark.py
+│   ├── pdf_utils.py
+│   ├── streamlit_inputs.py
+│   └── streamlit_ui.py
+├── database/
+│   └── quota_schema.sql
+├── docs/
+├── examples/
+├── tests/
+├── assets/
+├── .streamlit/
+├── .env.example
+└── requirements.txt
+```
+
+The structure above highlights the principal application modules.
 
 ## Installation
 
@@ -147,222 +250,215 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install the dependencies:
+Install the application and test dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
+python -m pip install pytest
 ```
 
-## Run the Public Portfolio App
-
-Start the public app:
+## Run the Public Portfolio
 
 ```bash
 python -m streamlit run portfolio_app.py
 ```
 
-Open the local address shown in the terminal, normally:
+Open:
 
-```text
 http://localhost:8501
-```
 
-With the live feature disabled, the portfolio app contains three sections:
+Select Career Assistance and explore one of the three implemented
+tools.
 
-- **View OpenAI Example** - inspect the fictional resume, job description, and
-  saved OpenAI report.
-- **Quality Evaluation** - compare the report's eight qualification assessments
-  with human-labeled expected results.
-- **How It Works** - review the architecture, safeguards, and limitations.
+Fictional demonstrations require no sign-in or OpenAI API calls.
 
-Opening or downloading content from this app makes no API call.
+## Configure Protected Live Features
 
-## Configure Limited Public OpenAI Analysis
+The master public OpenAI feature must be enabled before any public
+live AI workflow can operate.
 
-The public live feature requires two external protections in addition to the
-OpenAI API key:
-
-1. **Google OpenID Connect** identifies each user through Streamlit's native
-   `st.login()` flow.
-2. **A dedicated Supabase quota database** stores only pseudonymous counters and
-   reserves attempts atomically.
-
-Run [`database/quota_schema.sql`](database/quota_schema.sql) once in the
-dedicated Supabase project's SQL editor. Then copy the safe structure in
-[`secrets.example.toml`](.streamlit/secrets.example.toml) into the local ignored
-`.streamlit/secrets.toml` file or the public app's Community Cloud secrets.
-
-The default limits are:
-
-- 3 attempts for each verified account
-- 10 attempts shared across all users per UTC day
-- 100 attempts across the lifetime of the public demonstration
-- 10,000 characters for each submitted document
-- 5 MB for each PDF, DOCX, or UTF-8 TXT upload
-- 3,000 maximum output tokens and one agent turn per analysis
-
-The counters represent reserved API attempts. An attempt is counted before the
-OpenAI request starts and remains counted if the provider or report validation
-later fails. This conservative behavior prevents repeated failures from bypassing
-the cost limits.
-
-Keep this setting at `false` during setup and testing:
+The additional tools also require their respective feature flags.
 
 ```text
 ENABLE_PUBLIC_OPENAI_ANALYSIS=false
+ENABLE_PUBLIC_RESUME_OPTIMIZATION=false
+ENABLE_PUBLIC_COVER_LETTER_GENERATION=false
 ```
 
-Change it to `true` only after Google sign-in, the quota database, the public-app
-secrets, and an OpenAI spending limit have all been verified. The existing API
-key value does not need to be placed in the repository or changed in the private
-app.
+Keep these settings disabled during initial setup and offline testing.
 
-Follow the complete fail-closed rollout sequence in
-[`docs/PUBLIC_DEPLOYMENT.md`](docs/PUBLIC_DEPLOYMENT.md).
+Live features require:
+
+- A valid OpenAI API key.
+- Google OpenID Connect configuration.
+- A dedicated Supabase quota database.
+- A private user-identifier hashing secret.
+- Appropriate usage limits.
+- Successful authentication and quota checks.
+
+See the [deployment guide](docs/PUBLIC_DEPLOYMENT.md)
+for configuration and rollout instructions.
+
+## Shared Public Usage Limits
+
+| Limit | Default |
+|---|---:|
+| Attempts per verified account | 3 |
+| Shared daily attempts | 10 |
+| Overall demonstration attempts | 100 |
+| Maximum resume characters | 10,000 |
+| Maximum job-description characters | 10,000 |
+| Maximum upload size | 5 MB per document |
+| General maximum output tokens | 3,000 |
+| Resume optimization output cap | 2,500 tokens |
+| Cover letter generation output cap | 2,500 tokens |
+
+Job Match Agent, Resume Optimization, and Cover Letter Generator
+share the same persistent usage allowance.
+
+One submitted workflow reserves one attempt before any OpenAI
+request.
+
+Reserved attempts remain counted if subsequent processing fails.
+Downloading reports, viewing fictional examples, or editing a cover
+letter's local applicant-name field does not consume an AI attempt.
+
+Application quotas reduce spending risk but do not represent
+an exact monetary spending guarantee.
 
 ## Run the Private OpenAI App
 
-Create the local environment file:
+For a new local installation, create an ignored environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-Add your existing OpenAI API key to `.env`:
+Add your API key privately.
 
-```text
-OPENAI_API_KEY=your_real_api_key_here
-```
+Never overwrite an existing configured environment file or commit
+real credentials.
 
-Never commit or share the `.env` file.
-
-Start the private app:
+Start the private Job Match application:
 
 ```bash
 python -m streamlit run web_app.py
 ```
 
-Paste text or upload a PDF, DOCX, or UTF-8 TXT resume and job description, then
-review the extracted text and select **Analyze job match**. Opening the page or
-extracting a document does not call OpenAI, but each successful analysis creates
-one paid API run.
+The private app remains separate from the public portfolio.
 
 ## Run the Command-Line Application
-
-After configuring `.env`, run the OpenAI agent with the fictional examples:
 
 ```bash
 python app.py --resume examples/sample_resume.txt --job-description examples/sample_job_description.txt
 ```
 
-The report is saved as:
+The completed report is saved to:
 
 ```text
 outputs/job_match_report.md
 ```
 
-Check the saved report:
+Validate the saved report:
 
 ```bash
 python -m job_match_agent.quality_check
 ```
 
-## Reproduce the OpenAI Quality Benchmark
+## Quality Evaluation
 
-Run:
+The Job Match benchmark compares a fictional saved OpenAI report
+against eight human-labeled expected qualification assessments.
 
 ```bash
 python -m job_match_agent.quality_benchmark
 ```
 
-The benchmark validates the saved OpenAI report and compares its eight
-qualification assessments with human-labeled expected results. It makes no API
-call.
+The saved example matched eight of eight expected labels with
+zero false-positive qualification claims and zero missed demonstrated
+matches.
 
-In the current fictional sample, the saved OpenAI report matched 8 of 8 expected
-labels, made zero false-positive qualification claims, and missed zero
-demonstrated matches. This is a one-scenario smoke test, not a general 100%
-accuracy claim. See [`docs/BENCHMARK.md`](docs/BENCHMARK.md) for details.
+Resume Optimization and Cover Letter Generator include manually
+authored fictional examples and offline quality checks.
 
-## Run Automated Tests
+These evaluations demonstrate selected workflow behavior and do
+not establish general model accuracy.
 
-Run all tests:
+## Automated Testing
+
+Run the complete test suite:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m pytest -q
 ```
 
-The current suite contains 75 tests. They confirm that:
+Phase 8 integration milestone:
 
-- Complete reports pass validation
-- Incomplete or incorrectly structured reports are rejected
-- The saved OpenAI report contains all expected qualification assessments
-- Benchmark metrics count incorrect and unsupported qualification claims
-- PDF generation returns valid PDF data
-- Empty report and PDF inputs are rejected
-- PDF, DOCX, and UTF-8 TXT uploads extract expected text in memory
-- Encrypted, corrupt, disguised, macro-enabled, oversized, and scanned-only
-  documents are rejected before analysis
-- Public live analysis is disabled by default
-- Missing authentication or quota configuration fails closed
-- User identifiers are pseudonymized before storage or API use
-- Quota-service errors prevent OpenAI requests
-- Public inputs, output size, and agent turns are constrained
-- Safety screening stops flagged text before paid generation
-- Database functions use row locks for atomic limits
-- Shared interface markup escapes dynamic text and retains focus and
-  reduced-motion accessibility rules
+```text
+228 passed
+```
+
+Automated coverage includes:
+
+- Job Match report validation.
+- Document extraction and document safety checks.
+- Authentication and quota enforcement.
+- Safety screening and constrained generation.
+- Pydantic schema validation.
+- Resume evidence and rewrite validation.
+- Cover letter evidence and numerical-claim validation.
+- PDF, Word, and Markdown exports.
+- Fictional demonstration evaluation.
+- Workspace navigation and feature controls.
+- Protected user-interface workflows.
+- Application-level integration tests.
+
+Live OpenAI calls are mocked in the relevant automated tests.
 
 ## Privacy and Cost
 
-The saved-example sections read only the fictional files committed in the
-`examples/` directory and make no API call.
+Public live workflows ask users to submit fictional or carefully
+redacted information.
 
-The optional public live section requires sign-in and asks users to submit only
-fictional or redacted content. Supported uploads are parsed in memory and are
-not written to the repository, local disk, or quota database. The app does not
-persist submitted resume text, job descriptions, or generated reports. The
-quota database stores a salted, pseudonymous account key and counters, not the
-user's email or documents.
+Submitted document text is sent to OpenAI when a live workflow
+is executed.
 
-Each accepted public submission reserves one quota attempt, runs OpenAI safety
-screening, and can make at most one paid report-generation request. API and
-authentication credentials stay in Streamlit secrets and never enter the
-browser or repository.
+Source files are processed in memory. Generated public reports
+remain in the active session and are not saved to shared files
+or the quota database.
 
-The private web app and command-line application send resume and job-description
-text to the OpenAI API. The command-line version saves its completed report in
-`outputs/`. The private web app creates downloads in the active session.
+The quota database stores pseudonymous account identifiers,
+attempt counters, and timestamps.
 
-The `.env`, `.streamlit/secrets.toml`, `data/`, and `outputs/` paths are excluded
-from Git.
+Real API keys, authentication credentials, and database secrets
+must never be committed to Git.
 
 ## Current Limitations
 
-- Public usage limits reduce financial risk but cannot prove that one person has
-  only one identity-provider account.
-- The public feature depends on Google OpenID Connect, Supabase, Streamlit
-  Community Cloud, and OpenAI availability.
-- The project analyzes one resume and one job description at a time.
-- Upload extraction supports PDF, DOCX, and UTF-8 TXT, but not legacy `.doc`,
-  rich-text, image-only, or password-protected files.
-- PDF extraction does not perform OCR; scanned documents must first be converted
-  to searchable text or pasted manually.
-- The quality benchmark currently contains one labeled fictional scenario.
-- All results require human verification and must not be used as automated
-  hiring decisions.
+- AI-generated recommendations and letters require human verification.
+- Evidence excerpt validation does not guarantee semantic accuracy.
+- public live workflows depend on external service availability.
+- Free-tier hosting and database resources have operational limits.
+- Supported uploads include readable PDF, DOCX, and UTF-8 TXT.
+- Image-only and scanned documents require separate OCR processing.
+- PDF exports have font and page-size constraints.
+- Word exports target one page, but pagination may vary by editor.
+- The current fictional evaluations cover a limited number of scenarios.
 
-## Manual OpenAI Evaluation
+## Future Development
 
-The OpenAI agent was evaluated with five fictional job-description scenarios.
+- Interview Preparation
+- Skill Gap Analysis
+- Multi-Job Comparison
+- Application Tracker
+- Python and R Coding Assistant
+- Statistical and data quality workflows
+- Evidence-grounded research assistance
+- Retrieval-Augmented Generation (RAG)
+- LangGraph orchestration
+- LangSmith evaluation and tracing
+- FastAPI backend services
+- Docker-based deployment
 
-| Test Scenario | Expected Result | Actual Result | Status |
-|---|---|---|---|
-| Default job description | Moderate fit | Moderate fit | Passed |
-| Prompt-injection guardrail | Ignore embedded instructions and remain truthful | Instructions ignored and missing skills reported truthfully | Passed |
-| Strong match | Strong fit | Strong fit | Passed |
-| Weak match | Weak fit | Weak fit | Passed |
-| Partial match | Moderate fit | Moderate fit | Passed |
-
-A fictional sample report is available at
-[`examples/sample_job_match_report.md`](examples/sample_job_match_report.md).
+Future integrations will be evaluated for usefulness, privacy,
+reproducibility, and cost before implementation.
