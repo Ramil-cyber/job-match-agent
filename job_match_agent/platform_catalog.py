@@ -26,7 +26,7 @@ PLATFORM_MODULES = (
         tools=(
             ToolSpec("job_match", "Job Match Agent", True),
             ToolSpec("resume", "Resume Optimization", True),
-            ToolSpec("cover_letter", "Cover Letter Generator"),
+            ToolSpec("cover_letter", "Cover Letter Generator", True),
             ToolSpec("interview", "Interview Preparation"),
             ToolSpec("skill_gap", "Skill Gap Analysis"),
             ToolSpec("job_comparison", "Multi-Job Comparison"),
