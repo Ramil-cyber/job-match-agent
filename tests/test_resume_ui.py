@@ -1,4 +1,4 @@
-"""Offline security and quota tests for resume optimization."""
+"""Offline security, quota, and interface tests for resume optimization."""
 
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -254,6 +254,8 @@ def test_successful_optimization(environment):
 
     assert environment.st.session_state[resume_ui.REPORT_KEY] == environment.report
 
+    environment.st.info.assert_any_call("No bullet rewrites were recommended.")
+
 
 def test_optional_target_job(environment):
     environment.st.checkbox.side_effect = [True, True]
@@ -277,3 +279,45 @@ def test_optional_target_job(environment):
         environment.optimize.call_args.kwargs["job_description"]
         == "Python Data Analyst"
     )
+
+
+@pytest.mark.parametrize("is_demo", [False, True])
+def test_report_without_rewrites_renders_correctly(
+    environment,
+    is_demo,
+):
+    resume_ui.render_report(
+        environment.report,
+        is_demo=is_demo,
+    )
+
+    environment.st.info.assert_any_call("No bullet rewrites were recommended.")
+
+    environment.st.text.assert_any_call(environment.report.overall_feedback)
+
+    environment.st.text.assert_any_call("• Python experience.")
+
+    environment.st.text.assert_any_call("• Clarify the audience.")
+
+    assert not any(
+        call.args and call.args[0].startswith("#### Improvement ")
+        for call in environment.st.markdown.call_args_list
+    )
+
+    assert environment.st.download_button.call_count == 2
+
+    file_prefix = "sample_resume_optimization" if is_demo else "resume_optimization"
+
+    filenames = {
+        call.kwargs["file_name"]
+        for call in environment.st.download_button.call_args_list
+    }
+
+    assert filenames == {
+        f"{file_prefix}.pdf",
+        f"{file_prefix}.md",
+    }
+
+    environment.quota_factory.assert_not_called()
+    environment.quota.reserve_attempt.assert_not_called()
+    environment.optimize.assert_not_awaited()
